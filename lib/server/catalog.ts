@@ -67,14 +67,14 @@ export async function loadCatalog(tx: Tx = db, opts: { all?: boolean } = {}) {
       ? { ml: fb!.ml, price: override?.price ?? fb!.price!, sprays: fb!.sprays }
       : undefined;
     const { variants: _v, inventory: _i, scentTags, images, ...rest } = p;
-    return { ...rest, images: images.map((i) => i.id), scentFamilies: scentTags.length ? scentTags : undefined, prices, wasPrices: Object.keys(wasPrices).length ? wasPrices : undefined, fullBottle: fullOffer };
+    return { ...rest, stock: p.inventory?.stock, images: images.map((i) => i.id), scentFamilies: scentTags.length ? scentTags : undefined, prices, wasPrices: Object.keys(wasPrices).length ? wasPrices : undefined, fullBottle: fullOffer };
   }).filter((p) => opts.all || Object.keys(p.prices).length > 0 || p.fullBottle); // sold out: nothing left to offer
 
   return {
     products: outProducts,
     categories: categories.filter((c) => !c.hidden).map((c) => c.name),
-    oils: oils.filter((o) => live(o.inventory) && (opts.all || !o.inventory || o.inventory.stock >= OIL_ML)).map(({ inventory: _i, ...o }) => { const { price, was } = priced(o.price, saleKeys.oil(o.id)); return { ...o, price, wasPrice: was, images: itemPhotos[o.id] ?? [] }; }),
-    gifts: gifts.filter((g) => live(g.inventory) && (opts.all || !g.inventory || g.inventory.stock >= 1)).map(({ inventory: _i, ...g }) => { const { price, was } = priced(g.price, saleKeys.gift(g.id)); return { ...g, price, wasPrice: was, images: itemPhotos[g.id] ?? [] }; }),
+    oils: oils.filter((o) => live(o.inventory) && (opts.all || !o.inventory || o.inventory.stock >= OIL_ML)).map(({ inventory: inv, ...o }) => { const { price, was } = priced(o.price, saleKeys.oil(o.id)); return { ...o, stock: inv?.stock, price, wasPrice: was, images: itemPhotos[o.id] ?? [] }; }),
+    gifts: gifts.filter((g) => live(g.inventory) && (opts.all || !g.inventory || g.inventory.stock >= 1)).map(({ inventory: inv, ...g }) => { const { price, was } = priced(g.price, saleKeys.gift(g.id)); return { ...g, stock: inv?.stock, price, wasPrice: was, images: itemPhotos[g.id] ?? [] }; }),
     volumes: volumes.map((v) => v.volumeMl).filter((v) => v !== replaced),
     fullBottle: fullLive ? { ml: fb!.ml, sprays: fb!.sprays } : null,
     sprays: Object.fromEntries(volumes.filter((v) => v.volumeMl !== replaced).map((v) => [v.volumeMl, v.sprays])),

@@ -35,7 +35,7 @@ export function ProductsView() {
   const { products, gifts, oils, categories } = useCatalog();
   const volumes = useVolumes();
   const fullBottle = useFullBottle();
-  const { service } = useCart();
+  const { service, tryAdd } = useCart();
   const t = useT();
 
   const query = (params.get("q") ?? "").trim().toLowerCase();
@@ -103,11 +103,11 @@ export function ProductsView() {
 
   const addGift = (id: string, name: string) => {
     const gift = gifts.find((g) => g.id === id);
-    if (gift) { service.add(service.lineForGift(gift)); showToast(t("{name} added to your bag.", { name })); }
+    if (gift) showToast(tryAdd(service.lineForGift(gift)) ? t("{name} added to your bag.", { name }) : t("Sorry, there isn't enough {name} left for that. Try a smaller size or fewer.", { name }));
   };
   const addOil = (id: string, name: string) => {
     const oil = oils.find((o) => o.id === id);
-    if (oil) { service.add(service.lineForOil(oil)); showToast(t("{name} added to your bag.", { name })); }
+    if (oil) showToast(tryAdd(service.lineForOil(oil)) ? t("{name} added to your bag.", { name }) : t("Sorry, there isn't enough {name} left for that. Try a smaller size or fewer.", { name }));
   };
 
   // The tab lives in the URL, so a footer link such as /products?tab=decants always switches to (and scrolls to) its section.

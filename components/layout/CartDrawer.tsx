@@ -12,7 +12,7 @@ import { BULK_DISCOUNT, DELIVERY_CHARGE, bulkDiscountFor } from "@/lib/config";
 export function CartDrawer() {
   const router = useRouter();
   const { cartOpen, closeCart } = useUI();
-  const { items, subtotal, service } = useCart();
+  const { items, subtotal, service, fits, overStock } = useCart();
   const t = useT();
 
   return (
@@ -33,10 +33,11 @@ export function CartDrawer() {
               <div>
                 <strong>{item.name}</strong>
                 <small>{item.detail?.split(" · ").map((d) => t(d).replace("Full bottle", t("Full bottle"))).join(" · ")}</small>
+                {overStock(item) && <small className="cart-stock-note" role="alert">{t("Not enough left for this quantity. Please lower it or remove an item.")}</small>}
                 <div className="cart-item-actions">
                   <button className="qty-button" type="button" aria-label={t("Decrease quantity")} onClick={() => service.setQty(item.key, item.qty - 1)}>−</button>
                   <small>{item.qty}</small>
-                  <button className="qty-button" type="button" aria-label={t("Increase quantity")} onClick={() => service.setQty(item.key, item.qty + 1)}>+</button>
+                  <button className="qty-button" type="button" aria-label={t("Increase quantity")} disabled={!fits(item)} title={fits(item) ? undefined : t("No more in stock")} onClick={() => { if (fits(item)) service.setQty(item.key, item.qty + 1); }}>+</button>
                   <button className="remove-button" type="button" onClick={() => service.remove(item.key)}>{t("Remove")}</button>
                 </div>
               </div>

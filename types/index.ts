@@ -35,6 +35,8 @@ export interface Product {
   ink: string;
   shape: BottleShape;
   prices: Record<VolumeMl, number>;
+  /** Stock left (ml for perfumes and oils, pieces for gift sets); used only to cap the bag, never shown. Missing = not tracked. */
+  stock?: number;
   /** Regular price of each size that is on sale right now (`prices` already holds the sale price). */
   wasPrices?: Record<VolumeMl, number>;
   /** Ids of the uploaded photos (main photo first); served from /api/images/[id]. Empty → the drawn bottle is shown. */
@@ -51,12 +53,16 @@ export interface GiftSet {
   /** Regular price while a sale is on (`price` is the sale price). */
   wasPrice?: number;
   accent: string;
+  /** Stock left (ml for perfumes and oils, pieces for gift sets); used only to cap the bag, never shown. Missing = not tracked. */
+  stock?: number;
   /** Uploaded photo ids, main first (empty → the drawn gift box). */
   images?: number[];
 }
 
 export interface OilProduct {
   id: string;
+  /** Stock left (ml for perfumes and oils, pieces for gift sets); used only to cap the bag, never shown. Missing = not tracked. */
+  stock?: number;
   brand: string;
   name: string;
   price: number;

@@ -5,6 +5,7 @@ import { KEYS, useStored } from "@/lib/storage";
 import { cartService, cartTotals } from "@/lib/services/cart";
 import { EMPTY_OVERRIDES, fullBottleDetail } from "@/lib/services/catalogOverrides";
 import { hasAnySize } from "@/lib/volumes";
+import { stockUse } from "@/lib/stockUse";
 import { useApi } from "@/lib/api/client";
 import { ADMIN, ordersUrl, type AdminMe, type AdminSale, type AdminFaq, type AdminNotice, type Page, type ProductDetails, type PublicCategory } from "@/lib/api/admin";
 import { ME, MY_ORDERS } from "@/lib/api/customer";
@@ -91,7 +92,32 @@ export function useCart() {
     if (keep.length !== raw.length) cartService.save(keep);
   }, [raw, cat, loaded]);
   const totals = useMemo(() => cartTotals(items), [items]);
-  return { items, ...totals, service: cartService };
+
+  // Stock is shared: every size of a perfume comes out of the same ml, so the bag is checked per item id, not per line.
+  const stockOf = (id: number | string): number | undefined => {
+    const key = String(id);
+    return cat?.products.find((p) => String(p.id) === key)?.stock
+      ?? cat?.oils.find((o) => o.id === key)?.stock
+      ?? cat?.gifts.find((g) => g.id === key)?.stock;
+  };
+  const usedOf = (id: number | string) => items.filter((i) => String(i.id) === String(id)).reduce((n, i) => n + stockUse(i), 0);
+  /** Would one more of this line still fit in the stock that is left? (Untracked items always fit.) */
+  const fits = (line: CartItem) => {
+    const left = stockOf(line.id);
+    return left === undefined || usedOf(line.id) + stockUse({ ...line, qty: 1 }) <= left;
+  };
+  /** Lines whose item already needs more than is left (stock went down after they were added). */
+  const overStock = (line: CartItem) => {
+    const left = stockOf(line.id);
+    return left !== undefined && usedOf(line.id) > left;
+  };
+  /** Adds one of the line if the stock allows it; false when it doesn't fit. */
+  const tryAdd = (line: CartItem) => {
+    if (!fits(line)) return false;
+    cartService.add(line);
+    return true;
+  };
+  return { items, ...totals, service: cartService, fits, overStock, tryAdd };
 }
 
 /** Storefront catalogue from the API (disabled/hidden/removed items and unpriced perfumes are already excluded). */

@@ -18,7 +18,8 @@ import { useT } from "@/components/providers/PrefsProvider";
 export function ProductModal() {
   const { productId, closeProduct, openCart } = useUI();
   const { products } = useCatalog();
-  const { service } = useCart();
+  const { service, tryAdd } = useCart();
+  const [noFit, setNoFit] = useState(false);
   const sprays = useSprays();
   const tr = useT();
   /** A volume in ml, or "full" for the Full bottle option. */
@@ -40,6 +41,7 @@ export function ProductModal() {
 
   useEffect(() => {
     if (!open) return;
+    setNoFit(false);
     setSize(firstChoice(found));
     const t = setTimeout(() => closeBtn.current?.focus(), 80);
     return () => clearTimeout(t);
@@ -49,7 +51,8 @@ export function ProductModal() {
     if (!found) return;
     const line = selected === "full" ? service.lineForFullBottle(found) : service.lineForProduct(found, selected);
     if (!line) return;
-    service.add(line);
+    // Every size shares the perfume's ml: what's already in the bag counts too.
+    if (!tryAdd(line)) { setNoFit(true); return; }
     // No toast: the bag opens right away and shows the item (the toast used to cover it).
     closeProduct();
     setTimeout(openCart, 140);
@@ -71,7 +74,7 @@ export function ProductModal() {
                 <span className="size-label">{tr("Choose your volume")} <small aria-live="polite">{tr("{size} selected", { size: selectedLabel })}</small></span>
                 <div className="size-options" aria-label={tr("Available volumes")}>
                   {volumes.map((s) => (
-                    <button key={s} className={`size-option${s === selected ? " is-active" : ""}`} type="button" aria-pressed={s === selected} onClick={() => setSize(s)}>
+                    <button key={s} className={`size-option${s === selected ? " is-active" : ""}`} type="button" aria-pressed={s === selected} onClick={() => { setSize(s); setNoFit(false); }}>
                       <strong>{s} ml</strong><span>{product.wasPrices?.[s] !== undefined && <s className="was-price">{money(product.wasPrices[s])}</s>}{money(product.prices[s])}</span>{sprays[s] !== undefined && <small className="size-option-sprays">{tr("{n}+ sprays", { n: sprays[s] })}</small>}
                     </button>
                   ))}
@@ -86,6 +89,7 @@ export function ProductModal() {
                 <span className="modal-price">{selected !== "full" && product.wasPrices?.[selected] !== undefined && <s className="was-price">{money(product.wasPrices[selected])}</s>}{money(selectedPrice)}</span>
                 <button className="btn btn-primary" type="button" aria-label={tr("Add {name} to cart", { name: product.name })} onClick={add}>{tr("Add to cart")}</button>
               </div>
+              {noFit && <p className="modal-stock-note" role="alert">{tr("Sorry, there isn't enough {name} left for that. Try a smaller size or fewer.", { name: product.name })}</p>}
               <p className="modal-trust">{tr("Cash on delivery · 1–2 day delivery inside Dhaka · Poured from original bottles")}</p>
               {product.description && <p className="modal-description">{product.description}</p>}
               {factsOf(product, tr).length > 0 && (

@@ -4992,3 +4992,8 @@ body:lang(bn) { line-height: 1.75; }
 @media (min-width: 901px) {
   :where(:root[data-theme="dark"]:has(.site-header)) .filter-top { background: #26221a; }
 }
+
+/* Bag can't go over the stock that is left */
+.modal-stock-note { margin: 0.6rem 0 0; padding: 0.55rem 0.8rem; border-radius: 0.7rem; background: #fbe7e9; color: #a84d58; font-size: 0.82rem; font-weight: 700; }
+.cart-stock-note { display: block; margin: 0.3rem 0; color: #a84d58; font-size: 0.75rem; font-weight: 700; }
+.qty-button:disabled { opacity: 0.35; cursor: not-allowed; }
