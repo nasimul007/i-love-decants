@@ -70,6 +70,8 @@ export const BN: Record<string, string> = {
   "{name} added to your bag.": "{name} আপনার ব্যাগে যোগ হয়েছে।",
   "Sorry, there isn't enough {name} left for that. Try a smaller size or fewer.": "দুঃখিত, এর জন্য যথেষ্ট {name} নেই। ছোট সাইজ বা কম পরিমাণ বেছে নিন।",
   "No more in stock": "আর স্টকে নেই",
+  "Out of stock": "স্টকে নেই",
+  "{name} is out of stock. View details": "{name} স্টকে নেই। বিস্তারিত দেখুন",
   "Not enough left for this quantity. Please lower it or remove an item.": "এই পরিমাণের জন্য যথেষ্ট নেই। পরিমাণ কমান বা একটি আইটেম সরান।",
   "{n}+ sprays": "{n}+ স্প্রে",
   "{n} hrs": "{n} ঘণ্টা",

@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { SectionHeading } from "@/components/ui/PageHero";
+import { giftSoldOut, oilSoldOut, perfumeSoldOut } from "@/lib/stockUse";
 import { ProductGallery } from "@/components/products/ProductGallery";
 import { RatingMini } from "@/components/reviews/RatingMini";
 import { useUI } from "@/components/providers/UIProvider";
@@ -75,6 +76,8 @@ export function ProductsView() {
     if (filters.sort === "price-low") list.sort((a, b) => priceFrom(a) - priceFrom(b));
     if (filters.sort === "price-high") list.sort((a, b) => priceFrom(b) - priceFrom(a));
     if (filters.sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+    // Out-of-stock perfumes stay visible but go to the end (stable sort keeps the chosen order otherwise).
+    list.sort((a, b) => Number(perfumeSoldOut(a)) - Number(perfumeSoldOut(b)));
     return list;
   }, [products, filters, query]);
 
@@ -214,7 +217,9 @@ export function ProductsView() {
               <p>{t("Alcohol-free 6 ml roll-on, easy to carry and reapply through the day.")}</p>
               <div className="oil-card-footer">
                 <span className="gift-price">{oil.wasPrice !== undefined && <s className="was-price">{money(oil.wasPrice)}</s>}{money(oil.price)}</span>
-                <button className="btn btn-primary btn-small" type="button" onClick={() => addOil(oil.id, oil.name)}>{t("Add to cart")}</button>
+                {oilSoldOut(oil)
+                  ? <button className="btn btn-secondary btn-small" type="button" disabled>{t("Out of stock")}</button>
+                  : <button className="btn btn-primary btn-small" type="button" onClick={() => addOil(oil.id, oil.name)}>{t("Add to cart")}</button>}
               </div>
             </article>
           ))}
@@ -259,7 +264,9 @@ export function ProductsView() {
               <p>{g.description}</p>
               <div className="gift-card-footer">
                 <span className="gift-price">{g.wasPrice !== undefined && <s className="was-price">{money(g.wasPrice)}</s>}{money(g.price)}</span>
-                <button className="btn btn-primary btn-small" type="button" onClick={() => addGift(g.id, g.name)}>{t("Add to cart")}</button>
+                {giftSoldOut(g)
+                  ? <button className="btn btn-secondary btn-small" type="button" disabled>{t("Out of stock")}</button>
+                  : <button className="btn btn-primary btn-small" type="button" onClick={() => addGift(g.id, g.name)}>{t("Add to cart")}</button>}
               </div>
             </article>
           ))}

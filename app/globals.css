@@ -4997,3 +4997,11 @@ body:lang(bn) { line-height: 1.75; }
 .modal-stock-note { margin: 0.6rem 0 0; padding: 0.55rem 0.8rem; border-radius: 0.7rem; background: #fbe7e9; color: #a84d58; font-size: 0.82rem; font-weight: 700; }
 .cart-stock-note { display: block; margin: 0.3rem 0; color: #a84d58; font-size: 0.75rem; font-weight: 700; }
 .qty-button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Out of stock */
+.product-card-visual { position: relative; }
+.stock-out-badge { position: absolute; z-index: 2; left: 50%; bottom: 1rem; transform: translateX(-50%); padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(45, 34, 38, 0.82); color: #fff; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.product-card.is-sold-out .product-card-visual > :not(.stock-out-badge):not(.product-badge) { filter: grayscale(0.6); opacity: 0.7; }
+.size-option.is-out, .size-option:disabled { opacity: 0.5; cursor: not-allowed; }
+.size-option-out { display: block; color: #a84d58; font-size: 0.68rem; font-weight: 700; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }

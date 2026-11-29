@@ -5,6 +5,7 @@ import type { Product } from "@/types";
 import { money } from "@/lib/format";
 import { priceFrom, regularFrom, saleOff, sizesLabel } from "@/lib/volumes";
 import { useUI } from "@/components/providers/UIProvider";
+import { perfumeSoldOut } from "@/lib/stockUse";
 import { ProductBottle } from "./BottleVisual";
 import { RatingMini } from "@/components/reviews/RatingMini";
 import { useT } from "@/components/providers/PrefsProvider";
@@ -35,12 +36,14 @@ export const factsOf = (p: Product, t: T): [string, string][] =>
 export function ProductCard({ product }: { product: Product }) {
   const { openProduct } = useUI();
   const t = useT();
+  const soldOut = perfumeSoldOut(product);
   return (
-    <article className="product-card" style={{ "--card-pale": product.pale } as CSSProperties}>
+    <article className={`product-card${soldOut ? " is-sold-out" : ""}`} style={{ "--card-pale": product.pale } as CSSProperties}>
       <button className="product-card-visual" type="button" onClick={() => openProduct(product.id)} data-cursor-grab aria-label={t("View {name}", { name: product.name })}>
         {product.badge && <span className="product-badge">{product.badge}</span>}
         {saleOff(product) > 0 && <span className="sale-badge">−{saleOff(product)}%</span>}
         <ProductBottle product={product} />
+        {soldOut && <span className="stock-out-badge">{t("Out of stock")}</span>}
       </button>
       <div className="product-card-body">
         <button className="product-name-button" type="button" onClick={() => openProduct(product.id)}>
@@ -56,7 +59,9 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="size-range">{sizesLabel(product).replace(" & ", t(" & ")).replace("Full bottle", t("Full bottle"))}</span>
         </div>
         <div className="card-purchase-row">
-          <button className="btn btn-primary btn-small" type="button" onClick={() => openProduct(product.id)} aria-label={t("Choose a size of {name}", { name: product.name })}>{t("Choose size")}</button>
+          {soldOut
+            ? <button className="btn btn-secondary btn-small" type="button" onClick={() => openProduct(product.id)} aria-label={t("{name} is out of stock. View details", { name: product.name })}>{t("Out of stock")}</button>
+            : <button className="btn btn-primary btn-small" type="button" onClick={() => openProduct(product.id)} aria-label={t("Choose a size of {name}", { name: product.name })}>{t("Choose size")}</button>}
         </div>
       </div>
     </article>

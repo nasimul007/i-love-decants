@@ -10,6 +10,7 @@ import { useUI } from "@/components/providers/UIProvider";
 import { useCart, useCatalog, useSprays } from "@/hooks/useServices";
 import { money } from "@/lib/format";
 import { volumesOf } from "@/lib/volumes";
+import { perfumeSoldOut, sizeInStock } from "@/lib/stockUse";
 import type { Product } from "@/types";
 import { RatingMini } from "@/components/reviews/RatingMini";
 import { ProductReviews } from "@/components/reviews/ProductReviews";
@@ -34,7 +35,7 @@ export function ProductModal() {
   // Only the volumes on sale that this perfume has a price for (+ Full bottle while ON); default to the smallest.
   const volumes = product ? volumesOf(product) : [];
   const full = product?.fullBottle;
-  const firstChoice = (p: Product | null): number | "full" => (p ? volumesOf(p)[0] ?? (p.fullBottle ? "full" : 0) : 0);
+  const firstChoice = (p: Product | null): number | "full" => (p ? volumesOf(p).find((v) => sizeInStock(p, v)) ?? volumesOf(p)[0] ?? (p.fullBottle ? "full" : 0) : 0);
   const selected: number | "full" = size === "full" ? (full ? "full" : firstChoice(product)) : volumes.includes(size) ? size : firstChoice(product);
   const selectedPrice = selected === "full" ? full?.price ?? 0 : product?.prices[selected] ?? 0;
   const selectedLabel = selected === "full" ? `${tr("Full bottle")} (${full?.ml} ml)` : `${selected} ml`;
@@ -74,8 +75,8 @@ export function ProductModal() {
                 <span className="size-label">{tr("Choose your volume")} <small aria-live="polite">{tr("{size} selected", { size: selectedLabel })}</small></span>
                 <div className="size-options" aria-label={tr("Available volumes")}>
                   {volumes.map((s) => (
-                    <button key={s} className={`size-option${s === selected ? " is-active" : ""}`} type="button" aria-pressed={s === selected} onClick={() => { setSize(s); setNoFit(false); }}>
-                      <strong>{s} ml</strong><span>{product.wasPrices?.[s] !== undefined && <s className="was-price">{money(product.wasPrices[s])}</s>}{money(product.prices[s])}</span>{sprays[s] !== undefined && <small className="size-option-sprays">{tr("{n}+ sprays", { n: sprays[s] })}</small>}
+                    <button key={s} className={`size-option${s === selected ? " is-active" : ""}${sizeInStock(product, s) ? "" : " is-out"}`} type="button" aria-pressed={s === selected} disabled={!sizeInStock(product, s)} onClick={() => { setSize(s); setNoFit(false); }}>
+                      <strong>{s} ml</strong><span>{product.wasPrices?.[s] !== undefined && <s className="was-price">{money(product.wasPrices[s])}</s>}{money(product.prices[s])}</span>{sizeInStock(product, s) ? sprays[s] !== undefined && <small className="size-option-sprays">{tr("{n}+ sprays", { n: sprays[s] })}</small> : <small className="size-option-out">{tr("Out of stock")}</small>}
                     </button>
                   ))}
                   {full && (
@@ -87,7 +88,9 @@ export function ProductModal() {
               </div>
               <div className="modal-purchase">
                 <span className="modal-price">{selected !== "full" && product.wasPrices?.[selected] !== undefined && <s className="was-price">{money(product.wasPrices[selected])}</s>}{money(selectedPrice)}</span>
-                <button className="btn btn-primary" type="button" aria-label={tr("Add {name} to cart", { name: product.name })} onClick={add}>{tr("Add to cart")}</button>
+                {perfumeSoldOut(product) || (selected !== "full" && !sizeInStock(product, selected))
+                  ? <button className="btn btn-primary" type="button" disabled>{tr("Out of stock")}</button>
+                  : <button className="btn btn-primary" type="button" aria-label={tr("Add {name} to cart", { name: product.name })} onClick={add}>{tr("Add to cart")}</button>}
               </div>
               {noFit && <p className="modal-stock-note" role="alert">{tr("Sorry, there isn't enough {name} left for that. Try a smaller size or fewer.", { name: product.name })}</p>}
               <p className="modal-trust">{tr("Cash on delivery · 1–2 day delivery inside Dhaka · Poured from original bottles")}</p>
