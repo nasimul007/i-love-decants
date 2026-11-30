@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description, alternates: { canonical: path }, openGraph: { type: "website", siteName: "I Love Decants", url: path, title, description } };
 }
 
-/** One perfume on its own page (Google ranks pages, not pop-ups), with more perfumes from the same scent family below. */
+/** One perfume on its own page (every product click lands here), with more perfumes from the same scent family below. */
 export default async function ProductPage({ params, searchParams }: Props) {
   const [{ slug }, { size }] = await Promise.all([params, searchParams]);
   const { product, all } = await load(slug);
@@ -77,7 +77,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <Link href="/products">{t("Products")}</Link><span aria-hidden="true">/</span><span aria-current="page">{product.name}</span>
           </nav>
           <article className="product-modal product-page" aria-labelledby="productTitle" style={{ ["--modal-pale" as string]: product.pale } as CSSProperties}>
-            <ProductDetails product={product} initialSize={Number(size) || undefined} page />
+            <ProductDetails product={product} initialSize={Number(size) || undefined} />
           </article>
         </div>
       </section>

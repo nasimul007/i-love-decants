@@ -13,8 +13,8 @@ import { ProductReviews } from "@/components/reviews/ProductReviews";
 import { useT } from "@/components/providers/PrefsProvider";
 import { useUI } from "@/components/providers/UIProvider";
 
-/** A perfume's photos, sizes, add-to-bag and details: the product pop-up and the product page both show this. */
-export function ProductDetails({ product, onAdded, initialSize, page }: { product: Product; onAdded?: () => void; initialSize?: number; page?: boolean }) {
+/** A perfume's photos, sizes, add-to-bag and details, on its own page. */
+export function ProductDetails({ product, initialSize }: { product: Product; initialSize?: number }) {
   const { service } = useCart();
   const sprays = useSprays();
   const tr = useT();
@@ -28,14 +28,13 @@ export function ProductDetails({ product, onAdded, initialSize, page }: { produc
   const selected: number | "full" = size === "full" ? (full ? "full" : firstChoice) : volumes.includes(size) ? size : firstChoice;
   const selectedPrice = selected === "full" ? full?.price ?? 0 : product.prices[selected] ?? 0;
   const selectedLabel = selected === "full" ? `${tr("Full bottle")} (${full?.ml} ml)` : `${selected} ml`;
-  const Title = page ? "h1" : "h2";
 
   const add = () => {
     const line = selected === "full" ? service.lineForFullBottle(product) : service.lineForProduct(product, selected);
     if (!line) return;
     service.add(line);
     // No toast: the bag opens right away and shows the item (the toast used to cover it).
-    (onAdded ?? openCart)(); // the product page just opens the bag
+    openCart();
   };
 
   return (
@@ -43,7 +42,7 @@ export function ProductDetails({ product, onAdded, initialSize, page }: { produc
       <div className={`modal-visual${product.images?.length ? " has-photos" : ""}`}>{product.images?.length ? <ProductGallery key={product.id} product={product} /> : <ProductBottle product={product} />}</div>
       <div className="modal-copy">
         {product.brand && <span className="product-brand">{product.brand}</span>}
-        <Title id={page ? "productTitle" : "modalTitle"}>{product.name}</Title>
+        <h1 id="productTitle">{product.name}</h1>
         <ScentFamily product={product} />
         <RatingMini id={product.id} onClick={() => document.getElementById("productReviews")?.scrollIntoView({ behavior: "smooth", block: "start" })} />
         <div className="modal-size-block">

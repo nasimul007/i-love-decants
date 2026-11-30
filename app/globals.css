@@ -5021,3 +5021,5 @@ a.product-name-button { display: block; }
 @media (min-width: 1200px) { .nav-links .nav-link { white-space: nowrap; } }
 /* 901–1199px: room for the Blog link. The logo already goes home, so the Home item steps aside, and search is narrower. */
 @media (min-width: 901px) and (max-width: 1199px) { .nav-links > .nav-link[href="/"] { display: none; } .search-input { width: 140px; } }
+/* The search dropdown opens over the notice bar (its moving strip was drawn on top and swallowed clicks on the first result). */
+.search-results { z-index: 10; }

@@ -1,11 +1,10 @@
 "use client";
 
-import type { CSSProperties, MouseEvent } from "react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import type { Product } from "@/types";
 import { money } from "@/lib/format";
 import { priceFrom, productPath, regularFrom, saleOff, sizesLabel } from "@/lib/volumes";
-import { useUI } from "@/components/providers/UIProvider";
 import { ProductBottle } from "./BottleVisual";
 import { RatingMini } from "@/components/reviews/RatingMini";
 import { useT } from "@/components/providers/PrefsProvider";
@@ -34,19 +33,17 @@ export const factsOf = (p: Product, t: T): [string, string][] =>
     .filter((f): f is [string, string] => !!f[1]).map(([k, v]) => [t(k), v]);
 
 export function ProductCard({ product }: { product: Product }) {
-  const { openProduct } = useUI();
   const t = useT();
-  // Real links (Google follows <a href> to the product page); a plain click still opens the quick pop-up.
-  const quickView = (e: MouseEvent) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); openProduct(product.id); };
+  const href = productPath(product); // every part of the card opens the perfume's own page (shareable; Back returns here)
   return (
     <article className="product-card" style={{ "--card-pale": product.pale } as CSSProperties}>
-      <Link className="product-card-visual" href={productPath(product)} onClick={quickView} draggable={false} data-cursor-grab aria-label={t("View {name}", { name: product.name })}>
+      <Link className="product-card-visual" href={href} draggable={false} data-cursor-grab aria-label={t("View {name}", { name: product.name })}>
         {product.badge && <span className="product-badge">{product.badge}</span>}
         {saleOff(product) > 0 && <span className="sale-badge">−{saleOff(product)}%</span>}
         <ProductBottle product={product} />
       </Link>
       <div className="product-card-body">
-        <Link className="product-name-button" href={productPath(product)} onClick={quickView} draggable={false}>
+        <Link className="product-name-button" href={href} draggable={false}>
           {product.brand && <span className="product-brand">{product.brand}</span>}
           <h3 className="product-name">{product.name}</h3>
         </Link>
@@ -59,7 +56,7 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="size-range">{sizesLabel(product).replace(" & ", t(" & ")).replace("Full bottle", t("Full bottle"))}</span>
         </div>
         <div className="card-purchase-row">
-          <button className="btn btn-primary btn-small" type="button" onClick={() => openProduct(product.id)} aria-label={t("Choose a size of {name}", { name: product.name })}>{t("Choose size")}</button>
+          <Link className="btn btn-primary btn-small" href={href} aria-label={t("Choose a size of {name}", { name: product.name })}>{t("Choose size")}</Link>
         </div>
       </div>
     </article>

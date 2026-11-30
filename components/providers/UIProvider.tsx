@@ -7,15 +7,12 @@ type AuthPanel = "login" | "register";
 
 interface UIState {
   cartOpen: boolean;
-  productId: number | null;
   authPanel: AuthPanel | null;
   profileOpen: boolean;
   chatOpen: boolean;
   toast: { text: string; visible: boolean };
   openCart: () => void;
   closeCart: () => void;
-  openProduct: (id: number) => void;
-  closeProduct: () => void;
   openAuth: (panel?: AuthPanel) => void;
   setAuthPanel: (panel: AuthPanel) => void;
   closeAuth: () => void;
@@ -35,7 +32,6 @@ export function useUI(): UIState {
 
 export function UIProvider({ children }: { children: ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
-  const [productId, setProductId] = useState<number | null>(null);
   const [authPanel, setAuthPanelState] = useState<AuthPanel | null>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -49,7 +45,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Lock page scroll whenever an overlay is open.
-  const locked = cartOpen || productId !== null || authPanel !== null || profileOpen;
+  const locked = cartOpen || authPanel !== null || profileOpen;
   useEffect(() => {
     document.body.classList.toggle("drawer-open", locked);
     return () => document.body.classList.remove("drawer-open");
@@ -59,7 +55,6 @@ export function UIProvider({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       setCartOpen(false);
-      setProductId(null);
       setAuthPanelState(null);
       setProfileOpen(false);
       setChatOpen(false);
@@ -70,11 +65,9 @@ export function UIProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<UIState>(
     () => ({
-      cartOpen, productId, authPanel, profileOpen, chatOpen, toast,
+      cartOpen, authPanel, profileOpen, chatOpen, toast,
       openCart: () => setCartOpen(true),
       closeCart: () => setCartOpen(false),
-      openProduct: (id) => setProductId(id),
-      closeProduct: () => setProductId(null),
       openAuth: (panel = "login") => setAuthPanelState(panel),
       setAuthPanel: (panel) => setAuthPanelState(panel),
       closeAuth: () => setAuthPanelState(null),
@@ -83,7 +76,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
       setChatOpen,
       showToast,
     }),
-    [cartOpen, productId, authPanel, profileOpen, chatOpen, toast, showToast],
+    [cartOpen, authPanel, profileOpen, chatOpen, toast, showToast],
   );
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;

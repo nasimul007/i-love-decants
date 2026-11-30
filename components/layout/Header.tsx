@@ -11,7 +11,7 @@ import { useUI } from "@/components/providers/UIProvider";
 import { useCart, useCatalog, useCurrentCustomer } from "@/hooks/useServices";
 import { useApi } from "@/lib/api/client";
 import { initials, money } from "@/lib/format";
-import { priceFrom, searchText } from "@/lib/volumes";
+import { priceFrom, productPath, searchText } from "@/lib/volumes";
 import { NoticeBar } from "./NoticeBar";
 
 /** Main navigation. On phones each item also shows its icon and a one-line note (hidden on desktop). */
@@ -62,6 +62,9 @@ function SearchBox() {
   const [open, setOpen] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const t = useT();
+  const pathname = usePathname();
+  // Close and clear once the new page is open: clearing inside the click removed the link before it could navigate.
+  useEffect(() => { setOpen(false); setQuery(""); }, [pathname]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -104,7 +107,7 @@ function SearchBox() {
       <div className={`search-results${show ? " is-open" : ""}`} id="searchResults" role="listbox" aria-label={t("Search suggestions")}>
         {show && !matches.length && <div className="search-empty">{t("No exact match yet. Press Enter to view all results.")}</div>}
         {show && matches.map((p) => (
-          <Link key={p.id} className="search-result" role="option" aria-selected={false} href={`/products?product=${p.id}`} onClick={() => { setOpen(false); setQuery(""); }}>
+          <Link key={p.id} className="search-result" role="option" aria-selected={false} href={productPath(p)}>
             <span className="search-swatch" style={{ ["--swatch" as string]: p.pale }} />
             <span><strong>{p.name}</strong><small>{t(p.family)} · {p.notes}</small></span>
             <span className="search-result-price">{t("From")} {money(priceFrom(p))}</span>
