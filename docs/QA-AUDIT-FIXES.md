@@ -392,3 +392,30 @@ Test data was removed afterwards.
 - **Files:**
   - New: `lib/i18n/*`, `components/providers/PrefsProvider.tsx`.
   - Changed: `app/layout.tsx`, `app/(shop)/*`, `app/not-found.tsx`, `app/globals.css`, the shop components, `lib/format.ts`.
+
+---
+
+## Version 9: product pages, blog and Google readiness (30 Nov 2026, branch `claude/seo-v9`)
+
+Built to Google Search Central's own guidance (merchant listings, product variants, Article markup, ecommerce site structure, helpful content).
+
+**What changed**
+- **A page per perfume** at `/products/<name>-<id>` (e.g. `/products/quiet-bloom-1`). The content is in the first HTML Google reads. The id at the end means a renamed perfume keeps working: old addresses forward (308) to the new one. `?size=6` opens the page with 6 ml chosen.
+  - Same photos, sizes, add-to-bag and reviews as the pop-up (both now use `components/products/ProductDetails.tsx`).
+  - **More from the same scent family** below: up to 4 perfumes from the same family, never the perfume itself. Hidden when no other perfume shares the family.
+  - Title, description and canonical address per page, e.g. "Quiet Bloom Perfume Decant, 3 ml to 50 ml | Price in BD | I Love Decants".
+  - Google product data: `ProductGroup` with one variant per size (price in BDT, in stock, return policy = decants not returnable), brand, rating when reviewed, photos when uploaded. Breadcrumbs too.
+  - A share picture (Facebook, Messenger, WhatsApp) with the perfume's name and starting price; every other page gets a site-wide one.
+- **Product cards are real links** (`<a href>`), which Google needs to find product pages. A normal click still opens the quick pop-up; Ctrl/⌘-click or long-press opens the page.
+- **Products page**: its Google data now just lists the product pages (Google doesn't want full product data on list pages).
+- **Blog** at `/blog`, one question per page: what a decant is, sprays per size (read live from Admin → Sizes on sale), how to buy in Bangladesh, how to store a decant, and one in Bangla (পারফিউম ডেক্যান্ট কী?). Each has the answer first, a byline and date, `BlogPosting` and breadcrumb data, and links to the shop. Posts live in `lib/blog.tsx`.
+- **Menu**: Blog added (header, phone menu, footer). On 901–1199px screens the Home item hides (the logo goes home) so the menu fits.
+- **Sitemap** now lists every product page and blog post.
+
+**Checked (local build)**: every product page and post returns 200, with title, description, canonical, share image and valid data. Prices in the Google data match the shop. Recommendations are always the same family. Old address forwards and unknown ones give 404. Add to bag works on phone and desktop. No sideways scrolling, no console errors, Bangla and night mode work. Phone speed with a 4× slower CPU: largest content in about 2.3–2.7 s, layout shift ≈ 0.
+
+**For the owner**
+- Read the five blog posts and change anything that doesn't sound like you.
+- Upload product photos: Google's merchant listings (price and picture in results) need at least one real photo per perfume.
+- When the domain is connected, set `NEXT_PUBLIC_SITE_URL` (e.g. `https://ilovedecants.com`) in Vercel and redeploy, then submit `/sitemap.xml` in Google Search Console.
+- Vercel's bot protection can block Facebook/WhatsApp link previews; check Vercel → Firewall if previews don't show.
