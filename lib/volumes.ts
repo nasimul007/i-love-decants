@@ -46,3 +46,10 @@ export function formatVolumes(vs: readonly number[]): string {
 /** "3 ml to 50 ml" */
 export const formatRange = (vs: readonly number[]): string =>
   !vs.length ? "" : vs.length === 1 ? `${vs[0]} ml` : `${vs[0]} ml to ${vs[vs.length - 1]} ml`;
+
+/** A perfume's own page, e.g. /products/quiet-bloom-3. The id at the end finds it, so a rename never breaks old links. */
+export const productPath = (p: { id: number; name: string }): string =>
+  `/products/${p.name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "perfume"}-${p.id}`;
+
+/** The perfume id at the end of a product page address ("quiet-bloom-3" → 3), or NaN. */
+export const productIdFrom = (slug: string): number => Number(/-(\d+)$/.exec(slug)?.[1]);

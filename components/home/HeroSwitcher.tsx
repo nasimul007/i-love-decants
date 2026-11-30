@@ -4,16 +4,15 @@ import { useT } from "@/components/providers/PrefsProvider";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent } from "react";
 import { ProductBottle } from "@/components/ui/BottleVisual";
-import { useUI } from "@/components/providers/UIProvider";
+import Link from "next/link";
 import { useCatalog } from "@/hooks/useServices";
 import { money } from "@/lib/format";
-import { priceFrom } from "@/lib/volumes";
+import { priceFrom, productPath } from "@/lib/volumes";
 import { useSwipe } from "@/hooks/useSwipe";
 
 /** Hero bottle swapper: auto-cycles, dot navigation, pointer-tilt parallax. */
 export function HeroSwitcher() {
   const { products } = useCatalog();
-  const { openProduct } = useUI();
   const t = useT();
   const stage = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -76,9 +75,9 @@ export function HeroSwitcher() {
         {product ? (
           <>
             <div className={`hero-product${changing ? " is-changing" : ""}`}>
-              <button className="hero-product-button" type="button" data-open-product data-cursor-grab aria-label={t("View {name} and choose a volume", { name: product.name })} onClick={() => openProduct(product.id)}>
+              <Link className="hero-product-button" href={productPath(product)} draggable={false} data-open-product data-cursor-grab aria-label={t("View {name} and choose a volume", { name: product.name })}>
                 <ProductBottle product={product} />
-              </button>
+              </Link>
             </div>
             <div className="hero-caption">
               <strong>{product.name}</strong>

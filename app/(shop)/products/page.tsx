@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { PageHero, RouteView } from "@/components/ui/PageHero";
 import { ProductsView } from "@/components/products/ProductsView";
 import { loadCatalog } from "@/lib/server/catalog";
-import { productRatings } from "@/lib/server/reviews";
+import { productPath } from "@/lib/volumes";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { SITE_URL } from "@/lib/config";
 import { getT } from "@/lib/i18n/server";
 
@@ -13,29 +15,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const dynamic = "force-dynamic";
 
-/** Products are drawn in the browser, so search engines get them here as structured data (no visual change). */
+/** Google wants product details on each product's own page; a list page only points to them (in the first HTML). */
 async function ProductsJsonLd() {
-  const [{ products }, ratings] = await Promise.all([loadCatalog().catch(() => ({ products: [] })), productRatings().catch(() => ({} as Awaited<ReturnType<typeof productRatings>>))]);
-  // Escape "<" so a product name can never close the script tag.
-  const ld = {
-    "@context": "https://schema.org", "@type": "ItemList",
-    itemListElement: products.map((p, i) => ({
-      "@type": "ListItem", position: i + 1,
-      item: {
-        "@type": "Product", name: p.name, description: p.description, url: `${SITE_URL}/products?product=${p.id}`,
-        ...(p.images?.[0] ? { image: `${SITE_URL}/api/images/${p.images[0]}` } : {}),
-        ...(p.brand ? { brand: { "@type": "Brand", name: p.brand } } : {}),
-        category: p.family,
-        // Product reviews from customers (allowed for rich results, unlike a shop rating itself)
-        ...(ratings[String(p.id)] ? { aggregateRating: { "@type": "AggregateRating", ratingValue: ratings[String(p.id)].average, reviewCount: ratings[String(p.id)].count, bestRating: 5, worstRating: 1 } } : {}),
-        offers: { "@type": "AggregateOffer", priceCurrency: "BDT", lowPrice: Math.min(...Object.values(p.prices)), highPrice: Math.max(...Object.values(p.prices)), offerCount: Object.keys(p.prices).length, availability: "https://schema.org/InStock" },
-      },
-    })),
-  };
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />;
+  const { products } = await loadCatalog().catch(() => ({ products: [] }));
+  return <JsonLd data={{ "@context": "https://schema.org", "@type": "ItemList", itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: SITE_URL + productPath(p) })) }} />;
 }
 
-export default async function ProductsPage() {
+export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
+  // Old pop-up links (/products?product=3, shared before product pages existed) go to that perfume's page.
+  const old = (await searchParams).product;
+  if (old) {
+    const p = (await loadCatalog().catch(() => ({ products: [] }))).products.find((x) => String(x.id) === old);
+    if (p) permanentRedirect(productPath(p));
+  }
   const t = await getT();
   return (
     <RouteView>

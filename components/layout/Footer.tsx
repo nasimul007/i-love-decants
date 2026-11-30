@@ -28,6 +28,7 @@ export function Footer() {
           <h3>{t("Help")}</h3>
           <div className="footer-links">
             <Link href="/faq">{t("FAQ")}</Link>
+            <Link href="/blog">{t("Blog")}</Link>
             <Link href="/reviews">{t("Customer reviews")}</Link>
             <Link href="/contact">{t("Contact us")}</Link>
             <Link href="/how-we-work">{t("How we work")}</Link>

@@ -8,7 +8,6 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { Intro } from "./Intro";
 import { CartDrawer } from "./CartDrawer";
-import { ProductModal } from "./ProductModal";
 import { AuthModal } from "./AuthModal";
 import { ChatWidget } from "./ChatWidget";
 import { FloatingBag } from "./FloatingBag";
@@ -24,7 +23,6 @@ export function SiteShell({ children, lang = "en", theme = "light" }: { children
       <main id="main-content">{children}</main>
       <Footer />
       <CartDrawer />
-      <ProductModal />
       <FloatingBag />
       <ChatWidget />
       <AuthModal />

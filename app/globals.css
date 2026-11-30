@@ -1598,7 +1598,7 @@ main > section > .container {
   padding: 3.4rem 2.6rem 2.6rem;
 }
 
-.modal-copy h2 {
+.modal-copy :is(h1, h2) {
   margin-bottom: 0.7rem;
   font-size: clamp(2.3rem, 5vw, 4rem);
 }
@@ -3018,7 +3018,7 @@ main > section > .container {
     padding: 1.35rem 1rem 1.15rem;
   }
 
-  .modal-copy h2 {
+  .modal-copy :is(h1, h2) {
     margin-bottom: 0.35rem;
     font-size: clamp(2rem, 12vw, 2.8rem);
   }
@@ -5005,3 +5005,34 @@ body:lang(bn) { line-height: 1.75; }
 .size-option.is-out, .size-option:disabled { opacity: 0.5; cursor: not-allowed; }
 .size-option-out { display: block; color: #a84d58; font-size: 0.68rem; font-weight: 700; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+
+/* ── Product pages and the blog (Google reads pages, not pop-ups). Product pages reuse the pop-up's look. Tokens only, so night mode follows. ── */
+.product-page-section { padding-top: 2rem; }
+.product-page { max-height: none; overflow: visible; transform: none; margin: 1rem auto 0; }
+a.product-card-visual, a.product-name-button { color: inherit; text-decoration: none; }
+a.product-name-button { display: block; }
+.breadcrumb { display: flex; flex-wrap: wrap; gap: 0.45rem; color: var(--muted); font-size: 0.82rem; }
+.breadcrumb a { color: inherit; }
+.blog-list, .blog-post { max-width: 760px; }
+.blog-list { display: grid; gap: 1rem; }
+.blog-card h2 { margin: 0 0 0.5rem; font-size: 1.45rem; }
+.blog-card h2 a { color: inherit; text-decoration: none; }
+.blog-card h2 a:hover { text-decoration: underline; text-decoration-color: var(--rose); }
+.blog-card time, .blog-byline { color: var(--muted); font-size: 0.82rem; }
+.blog-post h1 { margin: 1rem 0 0.5rem; font-size: clamp(2rem, 6vw, 3.2rem); }
+.blog-body { line-height: 1.75; }
+.blog-body h2 { margin: 2rem 0 0.6rem; font-size: 1.5rem; }
+.blog-body :is(ul, ol) { padding-left: 1.3rem; }
+.blog-body li { margin: 0.35rem 0; }
+:is(.blog-body, .blog-byline, .blog-more) a:not(.btn) { color: inherit; text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 0.2em; }
+.blog-table { margin: 1rem 0; border-collapse: collapse; }
+.blog-table :is(th, td) { padding: 0.5rem 1.2rem 0.5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.blog-more { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.blog-more h2 { font-size: 1.3rem; }
+.blog-more ul { margin-bottom: 1.5rem; padding-left: 1.2rem; }
+/* Menu labels stay on one line (the Blog link made "Custom Design" wrap on wide screens). */
+@media (min-width: 1200px) { .nav-links .nav-link { white-space: nowrap; } }
+/* 901–1199px: room for the Blog link. The logo already goes home, so the Home item steps aside, and search is narrower. */
+@media (min-width: 901px) and (max-width: 1199px) { .nav-links > .nav-link[href="/"] { display: none; } .search-input { width: 140px; } }
+/* The search dropdown opens over the notice bar (its moving strip was drawn on top and swallowed clicks on the first result). */
+.search-results { z-index: 10; }

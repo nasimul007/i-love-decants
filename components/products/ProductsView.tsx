@@ -32,7 +32,7 @@ function Chip({ name, value, label, current, onPick }: { name: string; value: st
 export function ProductsView() {
   const params = useSearchParams();
   const router = useRouter();
-  const { openProduct, showToast } = useUI();
+  const { showToast } = useUI();
   const { products, gifts, oils, categories } = useCatalog();
   const volumes = useVolumes();
   const fullBottle = useFullBottle();
@@ -51,18 +51,6 @@ export function ProductsView() {
       document.getElementById("product-tabs")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, [tabParam]);
-
-  // Deep-link: /products?product=3 opens that perfume's modal, then tidies the URL.
-  const deep = Number(params.get("product"));
-  useEffect(() => {
-    if (!deep || !products.length) return; // wait for the catalogue: on a cold load the link used to fire before it arrived
-    const t = setTimeout(() => {
-      if (products.some((p) => p.id === deep)) openProduct(deep);
-      router.replace(query ? `/products?q=${encodeURIComponent(query)}` : "/products", { scroll: false });
-    }, 160);
-    return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deep, products.length]);
 
   const items = useMemo(() => {
     const list = products.filter((p) => {

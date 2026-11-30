@@ -69,6 +69,9 @@ export const StarIcon = (p: SVGProps<SVGSVGElement>) => (
 export const HelpIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)} strokeWidth="1.7"><circle cx="12" cy="12" r="8.5" /><path d="M9.7 9.5a2.4 2.4 0 1 1 3.4 2.2c-.7.3-1.1.9-1.1 1.6v.4" strokeLinecap="round" /><path d="M12 16.8h.01" strokeLinecap="round" strokeWidth="2.4" /></svg>
 );
+export const BookIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base(p)} strokeWidth="1.7" strokeLinejoin="round"><path d="M12 6.5C10.2 5 7.7 4.5 4.5 4.8v13c3.2-.3 5.7.2 7.5 1.7 1.8-1.5 4.3-2 7.5-1.7v-13c-3.2-.3-5.7.2-7.5 1.7Z" /><path d="M12 6.5v13" /></svg>
+);
 export const MoonIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base(p)} strokeWidth="1.7" strokeLinejoin="round"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7Z" /></svg>
 );

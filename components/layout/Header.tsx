@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode, SVGProps } from "react";
-import { BottleIcon, CartIcon, ChatIcon, CloseIcon, HelpIcon, HomeIcon, MenuIcon, MoonIcon, PenIcon, SearchIcon, StarIcon, SunIcon, UserIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { BookIcon, BottleIcon, CartIcon, ChatIcon, CloseIcon, HelpIcon, HomeIcon, MenuIcon, MoonIcon, PenIcon, SearchIcon, StarIcon, SunIcon, UserIcon, WhatsAppIcon } from "@/components/ui/Icons";
 import { CONFIG } from "@/lib/config";
 import { usePrefs, useT } from "@/components/providers/PrefsProvider";
 import { useUI } from "@/components/providers/UIProvider";
 import { useCart, useCatalog, useCurrentCustomer } from "@/hooks/useServices";
 import { useApi } from "@/lib/api/client";
 import { initials, money } from "@/lib/format";
-import { priceFrom, searchText } from "@/lib/volumes";
+import { priceFrom, productPath, searchText } from "@/lib/volumes";
 import { NoticeBar } from "./NoticeBar";
 
 /** Main navigation. On phones each item also shows its icon and a one-line note (hidden on desktop). */
@@ -20,6 +20,7 @@ const NAV = [
   { href: "/products", label: "Products", note: "Decants, oils & gift sets", Icon: BottleIcon },
   { href: "/custom", label: "Custom Design", note: "Engrave a bottle", Icon: PenIcon },
   { href: "/reviews", label: "Reviews", note: "What customers say", Icon: StarIcon },
+  { href: "/blog", label: "Blog", note: "Decant questions, answered", Icon: BookIcon },
   { href: "/contact", label: "Contact", note: "WhatsApp, Messenger, phone", Icon: ChatIcon },
 ];
 
@@ -61,6 +62,9 @@ function SearchBox() {
   const [open, setOpen] = useState(false);
   const shell = useRef<HTMLDivElement>(null);
   const t = useT();
+  const pathname = usePathname();
+  // Close and clear once the new page is open: clearing inside the click removed the link before it could navigate.
+  useEffect(() => { setOpen(false); setQuery(""); }, [pathname]);
 
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -103,7 +107,7 @@ function SearchBox() {
       <div className={`search-results${show ? " is-open" : ""}`} id="searchResults" role="listbox" aria-label={t("Search suggestions")}>
         {show && !matches.length && <div className="search-empty">{t("No exact match yet. Press Enter to view all results.")}</div>}
         {show && matches.map((p) => (
-          <Link key={p.id} className="search-result" role="option" aria-selected={false} href={`/products?product=${p.id}`} onClick={() => { setOpen(false); setQuery(""); }}>
+          <Link key={p.id} className="search-result" role="option" aria-selected={false} href={productPath(p)}>
             <span className="search-swatch" style={{ ["--swatch" as string]: p.pale }} />
             <span><strong>{p.name}</strong><small>{t(p.family)} · {p.notes}</small></span>
             <span className="search-result-price">{t("From")} {money(priceFrom(p))}</span>
@@ -142,7 +146,7 @@ export function Header() {
           <Link className="brand" href="/" aria-label={t("I Love Decants home")}><Brand /></Link>
           <nav className={`nav-links${menuOpen ? " is-open" : ""}`} id="navLinks" aria-label={t("Main navigation")}>
             {NAV.map((n, i) => (
-              <Link key={n.href} className="nav-link" style={{ "--i": i } as CSSProperties} href={n.href} aria-current={pathname === n.href ? "page" : undefined}><NavItem {...n} /></Link>
+              <Link key={n.href} className="nav-link" style={{ "--i": i } as CSSProperties} href={n.href} aria-current={pathname === n.href || (n.href !== "/" && pathname.startsWith(`${n.href}/`)) ? "page" : undefined}><NavItem {...n} /></Link>
             ))}
             {hasFaq && <Link className="nav-link" style={{ "--i": NAV.length } as CSSProperties} href="/faq" aria-current={pathname === "/faq" ? "page" : undefined}><NavItem label="FAQ" note="Quick answers" Icon={HelpIcon} /></Link>}
             <div className="nav-extra" style={{ "--i": NAV.length + 1 } as CSSProperties}>
