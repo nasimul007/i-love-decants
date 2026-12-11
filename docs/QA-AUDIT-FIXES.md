@@ -428,36 +428,53 @@ Built to Google Search Central's own guidance (merchant listings, product varian
 
 ## Launch checklist (12 Dec 2026, branch `claude/launch-checklist`)
 
-Branch made from `main` at `a953e51`. Not merged yet.
+Branch made from `main` at `a953e51`. Not merged yet. Everything below was tested on a local production build (PC 1920/1440, tablet 768, phone 390; day and night; English and Bangla), including every admin ↔ shop connection it touches.
 
-### Audit result
+### Result per item
 
 | # | Item | Result | Where |
 | --- | --- | --- | --- |
-| 1 | Privacy policy page | Fail: no page | awaiting owner's go-ahead |
-| 2 | Terms page | Fail: no page | awaiting owner's go-ahead |
+| 1 | Privacy policy page | **Added** | `/privacy`: `app/(shop)/privacy/page.tsx`, text in `lib/legal.ts`, layout `components/ui/LegalPage.tsx` |
+| 2 | Terms page | **Added** | `/terms`: `app/(shop)/terms/page.tsx`, same files |
 | 3 | API keys off the front end | Pass | `.env`/`.env.local` in `.gitignore`; the only public variable is `NEXT_PUBLIC_SITE_URL` (`lib/config.ts`) |
 | 4 | Force HTTPS | Pass | Vercel: http → 308 to https, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` |
-| 5 | Cookie banner | Pass, not needed | Only functional cookies: sign-in (`lib/server/auth.ts`), `ild-lang` / `ild-theme` (`components/providers/PrefsProvider.tsx`). The analytics below is cookieless. |
-| 6 | Meta title and description | Pass | Every sitemap page has its own; checkout/account/confirmation/404 are `noindex` |
-| 7 | Social preview image | Pass | `app/opengraph-image.tsx`, `app/(shop)/products/[slug]/opengraph-image.tsx` |
-| 8 | Favicon | Fixed | `app/icon.svg` + new `app/apple-icon.tsx` (PNG for iPhone and browsers without SVG icons) |
-| 9 | Sitemap and robots.txt | Pass | `app/sitemap.ts`, `app/robots.ts` |
-| 10 | Alt text | Pass | No `<img>` without `alt` on any page |
-| 11 | Compress images | Pass | Every upload goes through `lib/imageResize.ts` (WebP, max 1400px); `/api/images/[id]` cached for a year |
-| 12 | Load speed | Fixed | The home page jumped (layout shift 0.156) when the hero price arrived; it is now rendered on the server (`app/(shop)/page.tsx`). Slow-phone test: content in about 2.3–2.8 s, shift about 0. |
-| 13 | Colour contrast | Fail (day mode) | "45+ sprays" 3.6:1, small labels 4.2:1, "©"/Admin in the footer, white on WhatsApp green 2:1. Awaiting owner's go-ahead (changes colours). |
-| 14 | Mobile | Pass | No sideways scrolling on 28 pages, day and night |
+| 5 | Cookie banner | Pass, not needed | Only functional cookies: sign-in (`lib/server/auth.ts`), `ild-lang` / `ild-theme` (`components/providers/PrefsProvider.tsx`). Analytics is cookieless. |
+| 6 | Meta title and description | Pass | Every indexable page has its own; checkout/account/confirmation/404 are `noindex` |
+| 7 | Social preview image | Pass | `app/opengraph-image.tsx`, one per perfume, and now the blog cover photo per post |
+| 8 | Favicon | **Fixed** | New `app/apple-icon.tsx` (PNG of `app/icon.svg` for iPhone and browsers without SVG icons) |
+| 9 | Sitemap and robots.txt | Pass | `app/sitemap.ts` (now also `/privacy`, `/terms`), `app/robots.ts` |
+| 10 | Alt text | Pass | No `<img>` without `alt` |
+| 11 | Compress images | Pass | Every upload goes through `lib/imageResize.ts` (WebP, max 1400px); `/api/images/[id]` cached a year |
+| 12 | Load speed | **Fixed** | Home page jumped (layout shift 0.156) when the hero price arrived; now rendered on the server (`app/(shop)/page.tsx`, `FromPrice.tsx` removed) |
+| 13 | Colour contrast | **Fixed** | `app/globals.css` "Readable contrast" block + `--muted: #6b6264`. All text on 11 key pages passes WCAG AA (4.5:1) in day and night, PC and phone. WhatsApp buttons #15803d. |
+| 14 | Mobile | Pass | No sideways scrolling anywhere |
 | 15 | Custom 404 | Pass | `app/not-found.tsx` |
-| 16 | Broken links | Pass | All internal links 200; WhatsApp, Messenger and Facebook links answer |
-| 17 | Form validation | Pass | zod on every API route; client checks on checkout, contact, sign-up and review forms |
-| 18 | Spam protection | Fixed | New per-IP limits: orders 20/hour (`app/api/orders/route.ts`), coupon checks 30/15 min (`app/api/coupons/validate/route.ts`). Reviews already had a honeypot and a limit; sign-in/up a limit. |
-| 19 | Analytics | Fixed | Vercel Web Analytics in `components/layout/SiteShell.tsx` (shop pages only) |
-| 20 | Product page empty sides | Fixed | `app/globals.css` (`.product-page`): no window frame, full content width, the picture stays in view on PC |
-| 21 | Blog | Partly done | Posts rewritten to read naturally (`lib/blog.tsx`). Buttons between paragraphs and blog photo upload are awaiting the owner's go-ahead. |
+| 16 | Broken links | Pass | All internal links 200; WhatsApp, Messenger, Facebook answer |
+| 17 | Form validation | Pass | zod on every API route; client checks on checkout, contact, sign-up, review forms |
+| 18 | Spam protection | **Fixed** | Per-IP limits: orders 20/hour (`app/api/orders/route.ts`), coupon checks 30/15 min (`app/api/coupons/validate/route.ts`) |
+| 19 | Analytics | **Added** | Vercel Web Analytics in `components/layout/SiteShell.tsx` (shop pages only) |
+| 20 | Product page empty sides | **Fixed** | `.product-page` in `app/globals.css`: no window frame, full content width (same as header), picture stays in view on PC; phone keeps the pinned price bar |
+| 21 | Blog | **Done** | Posts rewritten to read naturally; shop button cards between paragraphs (`Cta` in `lib/blog.tsx`); one cover photo per post, uploaded in the admin |
 
-### For the developer
+### What the admin can now do
 
-- **Analytics:** Vercel → project → **Analytics** → enable Web Analytics, then redeploy. Until then the browser console shows a harmless 404 for `/_vercel/insights/script.js`.
-- **Rate limits** use the existing in-memory limiter (`lib/server/http.ts`): each server instance counts separately, so it slows bots rather than hard-blocking them. Swap it for a shared store (e.g. Upstash Redis) if spam becomes real.
-- **No database changes** on this branch so far.
+- **Admin → Home page & content → Pages:** edit the title, intro and text of the Privacy Policy and Terms. In the text, a line starting with `## ` is a heading and an empty line separates paragraphs. Saved pages show exactly as typed (also on the Bangla site); "Back to original" restores the built-in, translated text.
+- **Admin → Home page & content → Blog photos:** one cover photo per post. It shows at the top of the post, on the blog list, as the share picture and in Google's data. Delete the old one to add a new one.
+
+### Technical notes for the developer
+
+| Area | Detail |
+| --- | --- |
+| **Database** | **One migration:** `prisma/migrations/20261212120000_site_pages` adds table `SitePage(key, title, lead, body, updatedAt)`. `vercel-build` (`prisma migrate deploy`) applies it. No row = built-in text from `lib/legal.ts`. |
+| New API | `GET /api/admin/pages`, `PATCH`/`DELETE /api/admin/pages/[key]` (staff with Content permission; key `privacy` or `terms`; zod: title ≤120, intro ≤300, text ≤20,000 with at least one paragraph). `GET /api/blog-photos` (public: each post's cover id). |
+| Blog photos | Stored in `ProductImage` with `itemId = "blog-<slug>"`. `photoOwner()` in `lib/server/images.ts` maps them to the Content permission and a limit of 1 (`max`). `blogCovers()` in `lib/blog.tsx` reads them. |
+| Page text format | `toText()` / `fromText()` in `lib/legal.ts` convert between sections and the admin's text (round-trip tested). |
+| Analytics | Vercel → project → **Analytics** → enable Web Analytics, then redeploy. Until then the console shows a harmless 404 for `/_vercel/insights/script.js`. |
+| Rate limits | Use the existing in-memory limiter (`lib/server/http.ts`): each server instance counts separately, so it slows bots rather than hard-blocking them. Move to a shared store (e.g. Upstash Redis) if spam becomes real. |
+| Bangla | All new shop text is in `lib/i18n/bn.ts`. Text staff type in the admin is shown as typed. |
+| Still in code | Blog post text and its buttons live in `lib/blog.tsx`; a new post needs a developer. |
+
+### For the owner, before launch
+
+- Read the Privacy Policy and Terms (drafted from how the site works today; not legal advice) and edit them in the admin if anything is wrong.
+- Upload a cover photo for each blog post.
