@@ -4995,7 +4995,18 @@ body:lang(bn) { line-height: 1.75; }
 
 /* ── Product pages and the blog (Google reads pages, not pop-ups). Product pages reuse the pop-up's look. Tokens only, so night mode follows. ── */
 .product-page-section { padding-top: 2rem; }
-.product-page { max-height: none; overflow: visible; transform: none; margin: 1rem auto 0; }
+.product-page { /* no window: fills the content column (same width as header and footer) */
+  width: 100%; max-height: none; margin: 1rem 0 0; border: 0 !important; border-radius: 0; box-shadow: none; background: transparent !important;
+  overflow: visible; transform: none; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); gap: clamp(2rem, 4vw, 4rem); align-items: start;
+}
+.product-page .modal-visual { border-radius: 2rem; min-height: min(76vh, 700px); position: sticky; top: 1.25rem; }
+.product-page .modal-copy { padding: 1.25rem 0 2rem; }
+@media (max-width: 680px) {
+  .product-page { grid-template-columns: 1fr; gap: 1rem; }
+  .product-page .modal-visual { position: static; min-height: 340px; border-radius: 1.5rem; }
+  .product-page .modal-copy { padding: 0.25rem 0 1rem; }
+  .product-page .modal-purchase { margin: 1rem calc(50% - 50vw) 0; padding: 0.75rem calc(50vw - 50%); } /* pinned bar spans the screen edge to edge */
+}
 a.product-card-visual, a.product-name-button { color: inherit; text-decoration: none; }
 a.product-name-button { display: block; }
 .breadcrumb { display: flex; flex-wrap: wrap; gap: 0.45rem; color: var(--muted); font-size: 0.82rem; }
