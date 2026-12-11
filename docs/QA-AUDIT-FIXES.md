@@ -423,3 +423,41 @@ Built to Google Search Central's own guidance (merchant listings, product varian
 - Upload product photos: Google's merchant listings (price and picture in results) need at least one real photo per perfume.
 - When the domain is connected, set `NEXT_PUBLIC_SITE_URL` (e.g. `https://ilovedecants.com`) in Vercel and redeploy, then submit `/sitemap.xml` in Google Search Console.
 - Vercel's bot protection can block Facebook/WhatsApp link previews; check Vercel → Firewall if previews don't show.
+
+---
+
+## Launch checklist (12 Dec 2026, branch `claude/launch-checklist`)
+
+Branch made from `main` at `a953e51`. Not merged yet.
+
+### Audit result
+
+| # | Item | Result | Where |
+| --- | --- | --- | --- |
+| 1 | Privacy policy page | Fail: no page | awaiting owner's go-ahead |
+| 2 | Terms page | Fail: no page | awaiting owner's go-ahead |
+| 3 | API keys off the front end | Pass | `.env`/`.env.local` in `.gitignore`; the only public variable is `NEXT_PUBLIC_SITE_URL` (`lib/config.ts`) |
+| 4 | Force HTTPS | Pass | Vercel: http → 308 to https, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` |
+| 5 | Cookie banner | Pass, not needed | Only functional cookies: sign-in (`lib/server/auth.ts`), `ild-lang` / `ild-theme` (`components/providers/PrefsProvider.tsx`). The analytics below is cookieless. |
+| 6 | Meta title and description | Pass | Every sitemap page has its own; checkout/account/confirmation/404 are `noindex` |
+| 7 | Social preview image | Pass | `app/opengraph-image.tsx`, `app/(shop)/products/[slug]/opengraph-image.tsx` |
+| 8 | Favicon | Fixed | `app/icon.svg` + new `app/apple-icon.tsx` (PNG for iPhone and browsers without SVG icons) |
+| 9 | Sitemap and robots.txt | Pass | `app/sitemap.ts`, `app/robots.ts` |
+| 10 | Alt text | Pass | No `<img>` without `alt` on any page |
+| 11 | Compress images | Pass | Every upload goes through `lib/imageResize.ts` (WebP, max 1400px); `/api/images/[id]` cached for a year |
+| 12 | Load speed | Fixed | The home page jumped (layout shift 0.156) when the hero price arrived; it is now rendered on the server (`app/(shop)/page.tsx`). Slow-phone test: content in about 2.3–2.8 s, shift about 0. |
+| 13 | Colour contrast | Fail (day mode) | "45+ sprays" 3.6:1, small labels 4.2:1, "©"/Admin in the footer, white on WhatsApp green 2:1. Awaiting owner's go-ahead (changes colours). |
+| 14 | Mobile | Pass | No sideways scrolling on 28 pages, day and night |
+| 15 | Custom 404 | Pass | `app/not-found.tsx` |
+| 16 | Broken links | Pass | All internal links 200; WhatsApp, Messenger and Facebook links answer |
+| 17 | Form validation | Pass | zod on every API route; client checks on checkout, contact, sign-up and review forms |
+| 18 | Spam protection | Fixed | New per-IP limits: orders 20/hour (`app/api/orders/route.ts`), coupon checks 30/15 min (`app/api/coupons/validate/route.ts`). Reviews already had a honeypot and a limit; sign-in/up a limit. |
+| 19 | Analytics | Fixed | Vercel Web Analytics in `components/layout/SiteShell.tsx` (shop pages only) |
+| 20 | Product page empty sides | Fixed | `app/globals.css` (`.product-page`): no window frame, full content width, the picture stays in view on PC |
+| 21 | Blog | Partly done | Posts rewritten to read naturally (`lib/blog.tsx`). Buttons between paragraphs and blog photo upload are awaiting the owner's go-ahead. |
+
+### For the developer
+
+- **Analytics:** Vercel → project → **Analytics** → enable Web Analytics, then redeploy. Until then the browser console shows a harmless 404 for `/_vercel/insights/script.js`.
+- **Rate limits** use the existing in-memory limiter (`lib/server/http.ts`): each server instance counts separately, so it slows bots rather than hard-blocking them. Swap it for a shared store (e.g. Upstash Redis) if spam becomes real.
+- **No database changes** on this branch so far.
