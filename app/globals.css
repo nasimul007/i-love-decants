@@ -4760,6 +4760,7 @@ body:lang(bn) { line-height: 1.75; }
 .footer-brand p { color: rgba(255, 255, 255, 0.72); }
 .cta-wa-btn, .nav-quick.is-wa { background: #15803d; } /* WhatsApp green deep enough for white text (5:1; #25D366 was 2:1) */
 .cta-wa-btn { box-shadow: 0 10px 25px rgba(21, 128, 61, 0.28); }
+.stars { color: #935f14; } /* filled rating stars: 4.7:1+ on every cream (#c98a2e was 2.6-2.9:1) */
 
 /* ── Night mode (visitor taps the moon; saved in a cookie). Shop only: the admin has no .site-header. ── */
 :root[data-theme="dark"]:has(.site-header) {

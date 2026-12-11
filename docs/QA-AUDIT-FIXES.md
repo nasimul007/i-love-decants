@@ -428,7 +428,7 @@ Built to Google Search Central's own guidance (merchant listings, product varian
 
 ## Launch checklist (12 Dec 2026, branch `claude/launch-checklist`)
 
-Branch made from `main` at `a953e51`. Not merged yet. Everything below was tested on a local production build (PC 1920/1440, tablet 768, phone 390; day and night; English and Bangla), including every admin ↔ shop connection it touches.
+Branch made from `main` at `a953e51`. Not merged yet. Final QA (12 Dec): a clean database built from the migrations, a clean build, 800+ automated checks and a 30-page sweep (contrast, links, alt text, titles, phone layout, speed), all passing. Everything below was tested on a local production build (PC 1920/1440, tablet 768, phone 390; day and night; English and Bangla), including every admin ↔ shop connection it touches.
 
 ### Result per item
 
@@ -446,7 +446,7 @@ Branch made from `main` at `a953e51`. Not merged yet. Everything below was teste
 | 10 | Alt text | Pass | No `<img>` without `alt` |
 | 11 | Compress images | Pass | Every upload goes through `lib/imageResize.ts` (WebP, max 1400px); `/api/images/[id]` cached a year |
 | 12 | Load speed | **Fixed** | Home page jumped (layout shift 0.156) when the hero price arrived; now rendered on the server (`app/(shop)/page.tsx`, `FromPrice.tsx` removed) |
-| 13 | Colour contrast | **Fixed** | `app/globals.css` "Readable contrast" block + `--muted: #6b6264`. All text on 11 key pages passes WCAG AA (4.5:1) in day and night, PC and phone. WhatsApp buttons #15803d. |
+| 13 | Colour contrast | **Fixed** | `app/globals.css` "Readable contrast" block + `--muted: #6b6264`. All text on 11 key pages passes WCAG AA (4.5:1) in day and night, PC and phone. WhatsApp buttons #15803d; rating stars #935f14. |
 | 14 | Mobile | Pass | No sideways scrolling anywhere |
 | 15 | Custom 404 | Pass | `app/not-found.tsx` |
 | 16 | Broken links | Pass | All internal links 200; WhatsApp, Messenger, Facebook answer |
