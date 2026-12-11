@@ -811,4 +811,5 @@ export const BN: Record<string, string> = {
   "Please do not misuse the website, for example by placing fake orders or sending automated requests. We may limit or block access that looks like abuse.": "ওয়েবসাইটের অপব্যবহার করবেন না, যেমন ভুয়া অর্ডার দেওয়া বা স্বয়ংক্রিয় রিকোয়েস্ট পাঠানো। অপব্যবহারের মতো দেখালে আমরা প্রবেশ সীমিত বা বন্ধ করতে পারি।",
   "Law and contact": "আইন ও যোগাযোগ",
   "These terms follow the laws of Bangladesh. For any question or complaint, message us on WhatsApp or call {phone}.": "এই শর্তাবলি বাংলাদেশের আইন অনুসারে। যেকোনো প্রশ্ন বা অভিযোগের জন্য WhatsApp-এ মেসেজ দিন বা {phone} নম্বরে ফোন করুন।",
+  "No posts yet. Check back soon.": "এখনো কোনো লেখা নেই। শিগগিরই আবার দেখুন।",
 };

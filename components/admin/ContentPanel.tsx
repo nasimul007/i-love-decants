@@ -252,6 +252,92 @@ function CustomDesignPhotos() {
   );
 }
 
+type BlogPostRow = { slug: string; title: string; description: string; body: string; lang: "en" | "bn"; published: string; visible: boolean };
+type BlogDraft = Omit<BlogPostRow, "visible"> & { isNew: boolean };
+const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+const BLOG_HELP = "Empty line = new paragraph · ## Heading · - bullet · 1. step · [link text](/products) · >> Line of text | Button | /products (a button card) · {{sprays}} (sprays table) · {{delivery-dhaka}} / {{delivery-outside}} (delivery charge). Links may only go to this site (/…) or https:// pages.";
+
+/** Blog posts: write, edit, hide or delete. Readers see only posts set to Showing. */
+function BlogPosts() {
+  const posts = useApi<BlogPostRow[]>("/api/admin/blog").data ?? [];
+  const { showToast } = useUI();
+  const [draft, setDraft] = useState<BlogDraft | null>(null);
+  const [msg, setMsg] = useState("");
+  const small = { fontSize: ".75rem" } as const;
+  const run = async (p: Promise<{ ok: boolean; error?: string }>, done: string) => {
+    const res = await p;
+    if (!res.ok) { setMsg(res.error ?? "Something went wrong."); return false; }
+    setMsg(""); showToast(done); return true;
+  };
+  const save = async () => {
+    if (!draft) return;
+    const { isNew, slug, ...d } = draft;
+    if (await run(adminApi.saveBlogPost(isNew ? null : slug, isNew ? { slug, ...d } : d), isNew ? "Post published." : "Post saved.")) setDraft(null);
+  };
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <Panel title="Blog posts" subtitle={`Questions answered on the Blog page, one per post. ${posts.filter((p) => p.visible).length} showing now. Add a cover photo for each post in Blog photos below.`}>
+      <div style={{ display: "flex", gap: ".6rem", marginBottom: ".8rem" }}>
+        <button className="admin-btn primary" type="button" onClick={() => { setDraft({ isNew: true, slug: "", title: "", description: "", body: "", lang: "en", published: today }); setMsg(""); }}>New post</button>
+      </div>
+      {draft && (
+        <div style={{ display: "grid", gap: ".2rem", marginBottom: "1rem", padding: "1rem", border: "1px solid var(--line)", borderRadius: ".9rem" }}>
+          <h3 style={{ margin: "0 0 .4rem", fontSize: "1rem" }}>{draft.isNew ? "New post" : `Editing: ${draft.title}`}</h3>
+          <div className="admin-field">
+            <label htmlFor="bpTitle">Title <small style={{ color: "var(--muted)", fontWeight: 500 }}>— the question, as people would search it</small></label>
+            <input id="bpTitle" type="text" maxLength={140} style={inputStyle} value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value, ...(draft.isNew && draft.lang === "en" ? { slug: slugify(e.target.value) } : {}) })} />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="bpSlug">Address <small style={{ color: "var(--muted)", fontWeight: 500 }}>— /blog/{draft.slug || "…"} {draft.isNew ? "(a-z, 0-9 and dashes; it can't change later)" : "(fixed)"}</small></label>
+            <input id="bpSlug" type="text" maxLength={80} style={inputStyle} value={draft.slug} disabled={!draft.isNew} onChange={(e) => setDraft({ ...draft, slug: slugify(e.target.value) })} />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="bpDesc">Summary <small style={{ color: "var(--muted)", fontWeight: 500 }}>— one sentence: shown on the blog list and in Google results</small></label>
+            <input id="bpDesc" type="text" maxLength={300} style={inputStyle} value={draft.description} onChange={(e) => setDraft({ ...draft, description: e.target.value })} />
+          </div>
+          <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap" }}>
+            <div className="admin-field">
+              <label htmlFor="bpLang">Language</label>
+              <select id="bpLang" style={inputStyle} value={draft.lang} onChange={(e) => setDraft({ ...draft, lang: e.target.value as "en" | "bn" })}><option value="en">English</option><option value="bn">Bangla</option></select>
+            </div>
+            <div className="admin-field">
+              <label htmlFor="bpDate">Date</label>
+              <input id="bpDate" type="date" style={inputStyle} value={draft.published} onChange={(e) => setDraft({ ...draft, published: e.target.value })} />
+            </div>
+          </div>
+          <div className="admin-field">
+            <label htmlFor="bpBody">Text <small style={{ color: "var(--muted)", fontWeight: 500 }}>— {BLOG_HELP}</small></label>
+            <textarea id="bpBody" rows={18} maxLength={30000} style={{ ...inputStyle, minHeight: 320, fontFamily: "inherit", lineHeight: 1.5 }} value={draft.body} onChange={(e) => setDraft({ ...draft, body: e.target.value })} />
+          </div>
+          <div style={{ display: "flex", gap: ".6rem" }}>
+            <button className="admin-btn primary" type="button" disabled={!draft.title.trim() || !draft.slug || !draft.description.trim() || !draft.body.trim()} onClick={() => void save()}>{draft.isNew ? "Publish post" : "Save post"}</button>
+            <button className="admin-btn" type="button" onClick={() => { setDraft(null); setMsg(""); }}>Cancel</button>
+          </div>
+        </div>
+      )}
+      <p className="admin-form-msg" aria-live="polite">{msg}</p>
+      <table className="admin-table">
+        <thead><tr><th>Post</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {!posts.length && emptyRow(4, "No posts yet. The Blog page stays empty until you add one.")}
+          {posts.map((p) => (
+            <tr key={p.slug}>
+              <td style={{ maxWidth: 420 }}><strong lang={p.lang === "bn" ? "bn" : undefined}>{p.title}</strong> <a href={`/blog/${p.slug}`} target="_blank" rel="noreferrer" style={{ fontSize: ".75rem" }}>View ↗</a></td>
+              <td>{new Date(p.published).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</td>
+              <td><span className={`pill ${p.visible ? "live" : "off"}`}>{p.visible ? "Showing" : "Hidden"}</span></td>
+              <td style={{ display: "flex", gap: ".4rem", flexWrap: "wrap" }}>
+                <button className="admin-btn" style={{ ...small, color: "var(--rose-deep)" }} type="button" onClick={() => { setDraft({ isNew: false, slug: p.slug, title: p.title, description: p.description, body: p.body, lang: p.lang, published: p.published.slice(0, 10) }); setMsg(""); }}>Edit</button>
+                <button className="admin-btn" style={small} type="button" onClick={() => void run(adminApi.saveBlogPost(p.slug, { visible: !p.visible }), p.visible ? "Post hidden." : "Post showing.")}>{p.visible ? "Hide" : "Show"}</button>
+                <button className="admin-btn danger" style={small} type="button" onClick={() => { if (window.confirm(`Delete "${p.title}" and its cover photo? This can't be undone.`)) void run(adminApi.deleteBlogPost(p.slug), "Post deleted."); }}>Delete</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </Panel>
+  );
+}
+
 /** One cover photo per blog post: shown at the top of the post, on the blog list and when the post is shared. */
 function BlogPhotos() {
   const posts = useApi<{ slug: string; title: string; images: number[] }[]>("/api/blog-photos").data ?? [];
@@ -335,6 +421,8 @@ export function ContentPanel() {
       <HomePerfumes />
       <div style={{ height: "1.25rem" }} />
       <CustomDesignPhotos />
+      <div style={{ height: "1.25rem" }} />
+      <BlogPosts />
       <div style={{ height: "1.25rem" }} />
       <BlogPhotos />
       <div style={{ height: "1.25rem" }} />

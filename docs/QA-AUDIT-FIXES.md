@@ -454,25 +454,31 @@ Branch made from `main` at `a953e51`. Not merged yet. Everything below was teste
 | 18 | Spam protection | **Fixed** | Per-IP limits: orders 20/hour (`app/api/orders/route.ts`), coupon checks 30/15 min (`app/api/coupons/validate/route.ts`) |
 | 19 | Analytics | **Added** | Vercel Web Analytics in `components/layout/SiteShell.tsx` (shop pages only) |
 | 20 | Product page empty sides | **Fixed** | `.product-page` in `app/globals.css`: no window frame, full content width (same as header), picture stays in view on PC; phone keeps the pinned price bar |
-| 21 | Blog | **Done** | Posts rewritten to read naturally; shop button cards between paragraphs (`Cta` in `lib/blog.tsx`); one cover photo per post, uploaded in the admin |
+| 21 | Blog | **Done** | Posts rewritten to read naturally; shop button cards between paragraphs; one cover photo per post; **posts are now written and edited in the admin** (`BlogPost` table, format in `lib/blogText.ts`, drawn by `PostBody` in `lib/blog.tsx`) |
 
 ### What the admin can now do
 
 - **Admin → Home page & content → Pages:** edit the title, intro and text of the Privacy Policy and Terms. In the text, a line starting with `## ` is a heading and an empty line separates paragraphs. Saved pages show exactly as typed (also on the Bangla site); "Back to original" restores the built-in, translated text.
+- **Admin → Home page & content → Blog posts:** add, edit, hide/show and delete posts. Fields: title, address (`/blog/<address>`, set once), one-sentence summary (blog list and Google), language (English/Bangla), date, text. The text format (also shown in the admin):
+  - an empty line starts a new paragraph; `## ` starts a heading; `- ` bullets; `1. ` numbered steps;
+  - `[link text](/products)` a link (only site paths `/…` and `https://` are allowed; anything else stays plain text);
+  - `>> Line of text | Button | /products` a button card;
+  - `{{sprays}}` the sprays-per-size table; `{{delivery-dhaka}}` / `{{delivery-outside}}` today's delivery charge.
+  Hidden posts give 404 and leave the blog list and sitemap; deleting a post also deletes its cover photo.
 - **Admin → Home page & content → Blog photos:** one cover photo per post. It shows at the top of the post, on the blog list, as the share picture and in Google's data. Delete the old one to add a new one.
 
 ### Technical notes for the developer
 
 | Area | Detail |
 | --- | --- |
-| **Database** | **One migration:** `prisma/migrations/20261212120000_site_pages` adds table `SitePage(key, title, lead, body, updatedAt)`. `vercel-build` (`prisma migrate deploy`) applies it. No row = built-in text from `lib/legal.ts`. |
-| New API | `GET /api/admin/pages`, `PATCH`/`DELETE /api/admin/pages/[key]` (staff with Content permission; key `privacy` or `terms`; zod: title ≤120, intro ≤300, text ≤20,000 with at least one paragraph). `GET /api/blog-photos` (public: each post's cover id). |
+| **Database** | **Two migrations**, applied by `vercel-build` (`prisma migrate deploy`), both checked on an empty database: `20261212120000_site_pages` adds `SitePage(key, title, lead, body, updatedAt)` (no row = built-in text from `lib/legal.ts`); `20261212140000_blog_posts` adds `BlogPost(slug, title, description, body, lang, published, visible, updatedAt)` **and inserts the five existing posts** word for word (`ON CONFLICT DO NOTHING`). |
+| New API | `GET/POST /api/admin/blog`, `PATCH/DELETE /api/admin/blog/[slug]` (staff with Content permission; zod in `postFields`, `lib/blogText.ts`; address `a-z0-9-` ≤80, title ≤140, summary ≤300, text ≤30,000, language `en`/`bn`; duplicate address 409). `GET /api/admin/pages`, `PATCH`/`DELETE /api/admin/pages/[key]` (staff with Content permission; key `privacy` or `terms`; zod: title ≤120, intro ≤300, text ≤20,000 with at least one paragraph). `GET /api/blog-photos` (public: each post's cover id). |
 | Blog photos | Stored in `ProductImage` with `itemId = "blog-<slug>"`. `photoOwner()` in `lib/server/images.ts` maps them to the Content permission and a limit of 1 (`max`). `blogCovers()` in `lib/blog.tsx` reads them. |
 | Page text format | `toText()` / `fromText()` in `lib/legal.ts` convert between sections and the admin's text (round-trip tested). |
 | Analytics | Vercel → project → **Analytics** → enable Web Analytics, then redeploy. Until then the console shows a harmless 404 for `/_vercel/insights/script.js`. |
 | Rate limits | Use the existing in-memory limiter (`lib/server/http.ts`): each server instance counts separately, so it slows bots rather than hard-blocking them. Move to a shared store (e.g. Upstash Redis) if spam becomes real. |
 | Bangla | All new shop text is in `lib/i18n/bn.ts`. Text staff type in the admin is shown as typed. |
-| Still in code | Blog post text and its buttons live in `lib/blog.tsx`; a new post needs a developer. |
+| Safety | Post text is never treated as HTML: `parseBlog()` builds headings, lists, links and buttons from plain text, and `safeHref()` only allows `/…` and `https://` links (round-trip and unsafe-link checks in the tests). |
 
 ### For the owner, before launch
 

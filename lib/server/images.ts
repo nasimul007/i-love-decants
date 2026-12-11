@@ -1,6 +1,5 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { postBySlug } from "@/lib/blog";
 
 export const MAX_IMAGE_BYTES = 2 * 1024 * 1024; // the admin page shrinks photos first, so this is generous
 export const MAX_IMAGES_PER_PRODUCT = 8;
@@ -24,7 +23,7 @@ export async function photoOwner(o: { productId?: number | null; itemId?: string
   if (o.productId != null) return { section: "products", exists: !!(await db.product.findUnique({ where: { id: o.productId }, select: { id: true } })) };
   const id = o.itemId ?? "";
   if (id === CUSTOM_DESIGN) return { section: "content", exists: true };
-  if (id.startsWith(BLOG_PHOTO)) return { section: "content", exists: !!postBySlug(id.slice(BLOG_PHOTO.length)), max: 1 };
+  if (id.startsWith(BLOG_PHOTO)) return { section: "content", exists: !!(await db.blogPost.findUnique({ where: { slug: id.slice(BLOG_PHOTO.length) }, select: { slug: true } })), max: 1 };
   const r = REVIEW.exec(id);
   if (r) return { section: "reviews", exists: !!(await db.review.findUnique({ where: { id: Number(r[1]) }, select: { id: true } })) };
   return { section: "products", exists: !!((await db.oil.findUnique({ where: { id }, select: { id: true } })) ?? (await db.giftSet.findUnique({ where: { id }, select: { id: true } }))) };

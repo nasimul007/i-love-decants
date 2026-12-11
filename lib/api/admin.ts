@@ -201,6 +201,17 @@ export const adminApi = {
     await this.photosChanged();
     return res;
   },
+  /* Blog posts (Admin → Home page & content → Blog posts). slug null = a new post. */
+  async saveBlogPost(slug: string | null, d: Record<string, unknown>): Promise<ServiceResult<unknown>> {
+    const res = slug ? await call("PATCH", `/api/admin/blog/${slug}`, d) : await call("POST", "/api/admin/blog", d);
+    await Promise.all([refresh("/api/admin/blog"), refresh("/api/blog-photos")]);
+    return res;
+  },
+  async deleteBlogPost(slug: string): Promise<ServiceResult<unknown>> {
+    const res = await call("DELETE", `/api/admin/blog/${slug}`);
+    await Promise.all([refresh("/api/admin/blog"), refresh("/api/blog-photos")]);
+    return res;
+  },
   /* Privacy Policy / Terms pages (Admin → Content → Pages) */
   async savePage(key: string, d: { title: string; lead: string; body: string }): Promise<ServiceResult<unknown>> {
     const res = await call("PATCH", `/api/admin/pages/${key}`, d);
