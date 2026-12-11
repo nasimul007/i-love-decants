@@ -363,3 +363,13 @@ model Review {
   @@index([status, sort])
   @@index([productId, status])
 }
+
+/// Staff-edited text of the Privacy Policy and Terms pages (key "privacy" | "terms"), set in Admin → Content → Pages.
+/// No row = the built-in text in lib/legal.ts. `body`: "## " starts a heading, an empty line separates paragraphs.
+model SitePage {
+  key       String   @id
+  title     String
+  lead      String
+  body      String
+  updatedAt DateTime @updatedAt
+}

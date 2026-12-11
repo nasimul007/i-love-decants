@@ -252,12 +252,93 @@ function CustomDesignPhotos() {
   );
 }
 
+/** One cover photo per blog post: shown at the top of the post, on the blog list and when the post is shared. */
+function BlogPhotos() {
+  const posts = useApi<{ slug: string; title: string; images: number[] }[]>("/api/blog-photos").data ?? [];
+  return (
+    <Panel title="Blog photos" subtitle="One cover photo per blog post. It shows at the top of the post, on the blog list, and as the picture when someone shares the post. To change it, delete the old photo and add a new one.">
+      {posts.map((b) => (
+        <div key={b.slug} style={{ marginBottom: "1rem" }}>
+          <strong style={{ display: "block", marginBottom: ".2rem" }} lang={/[ঀ-৿]/.test(b.title) ? "bn" : undefined}>{b.title}</strong>
+          <PhotoManager p={{ id: `blog-${b.slug}`, name: b.title, images: b.images }} max={1} hint="one cover photo; a wide (landscape) picture works best." />
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
+type SitePage = { key: string; label: string; path: string; edited: string | null; title: string; lead: string; body: string };
+
+/** Privacy Policy and Terms: edit the title, intro and text. Saved text shows exactly as typed (also on the Bangla site). */
+function PagesEditor() {
+  const pages = useApi<SitePage[]>("/api/admin/pages").data ?? [];
+  const { showToast } = useUI();
+  const [open, setOpen] = useState<SitePage | null>(null);
+  const [msg, setMsg] = useState("");
+  const save = async () => {
+    if (!open) return;
+    const res = await adminApi.savePage(open.key, { title: open.title, lead: open.lead, body: open.body });
+    if (!res.ok) { setMsg(res.error ?? "Could not save."); return; }
+    setMsg(""); setOpen(null); showToast(`${open.label} saved.`);
+  };
+  const reset = async (p: SitePage) => {
+    if (!window.confirm(`Go back to the original ${p.label} text? Your edits will be lost.`)) return;
+    const res = await adminApi.resetPage(p.key);
+    if (res.ok) { setOpen(null); showToast(`${p.label} is back to the original text.`); } else setMsg(res.error ?? "Could not reset.");
+  };
+  return (
+    <Panel title="Pages" subtitle="The Privacy Policy and Terms of Service pages (linked at the bottom of every page). Until you edit one, it shows the original text, translated on the Bangla site. Once you save, it shows exactly what you typed.">
+      <table className="admin-table">
+        <thead><tr><th>Page</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {pages.map((p) => (
+            <tr key={p.key}>
+              <td><strong>{p.label}</strong> <a href={p.path} target="_blank" rel="noreferrer" style={{ fontSize: ".75rem" }}>View ↗</a></td>
+              <td><span className={`pill ${p.edited ? "live" : "off"}`}>{p.edited ? `Edited ${new Date(p.edited).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "Original text"}</span></td>
+              <td style={{ display: "flex", gap: ".4rem", flexWrap: "wrap" }}>
+                <button className="admin-btn" style={{ fontSize: ".75rem", color: "var(--rose-deep)" }} type="button" onClick={() => { setOpen({ ...p }); setMsg(""); }}>Edit</button>
+                {p.edited && <button className="admin-btn" style={{ fontSize: ".75rem" }} type="button" onClick={() => void reset(p)}>Back to original</button>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {open && (
+        <div style={{ marginTop: "1rem", display: "grid", gap: ".2rem" }}>
+          <h3 style={{ margin: "0 0 .4rem", fontSize: "1rem" }}>Editing: {open.label}</h3>
+          <div className="admin-field">
+            <label htmlFor="pageTitle">Title</label>
+            <input id="pageTitle" type="text" maxLength={120} style={inputStyle} value={open.title} onChange={(e) => setOpen({ ...open, title: e.target.value })} />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="pageLead">Intro <small style={{ color: "var(--muted)", fontWeight: 500 }}>— the line under the title</small></label>
+            <input id="pageLead" type="text" maxLength={300} style={inputStyle} value={open.lead} onChange={(e) => setOpen({ ...open, lead: e.target.value })} />
+          </div>
+          <div className="admin-field">
+            <label htmlFor="pageBody">Text <small style={{ color: "var(--muted)", fontWeight: 500 }}>— start a line with &quot;## &quot; for a heading; leave an empty line between paragraphs.</small></label>
+            <textarea id="pageBody" rows={18} maxLength={20000} style={{ ...inputStyle, minHeight: 320, fontFamily: "inherit", lineHeight: 1.5 }} value={open.body} onChange={(e) => setOpen({ ...open, body: e.target.value })} />
+          </div>
+          <div style={{ display: "flex", gap: ".6rem" }}>
+            <button className="admin-btn primary" type="button" disabled={!open.title.trim() || !open.body.trim()} onClick={() => void save()}>Save page</button>
+            <button className="admin-btn" type="button" onClick={() => { setOpen(null); setMsg(""); }}>Cancel</button>
+          </div>
+        </div>
+      )}
+      <p className="admin-form-msg" aria-live="polite">{msg}</p>
+    </Panel>
+  );
+}
+
 export function ContentPanel() {
   return (
     <>
       <HomePerfumes />
       <div style={{ height: "1.25rem" }} />
       <CustomDesignPhotos />
+      <div style={{ height: "1.25rem" }} />
+      <BlogPhotos />
+      <div style={{ height: "1.25rem" }} />
+      <PagesEditor />
       <div style={{ height: "1.25rem" }} />
       <NoticeEditor />
       <div style={{ height: "1.25rem" }} />

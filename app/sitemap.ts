@@ -4,7 +4,7 @@ import { POSTS } from "@/lib/blog";
 import { loadCatalog } from "@/lib/server/catalog";
 import { productPath } from "@/lib/volumes";
 
-const PAGES = ["", "/products", "/custom", "/how-decants-work", "/how-we-work", "/delivery-returns", "/reviews", "/faq", "/contact", "/blog"];
+const PAGES = ["", "/products", "/custom", "/how-decants-work", "/how-we-work", "/delivery-returns", "/reviews", "/faq", "/contact", "/blog", "/privacy", "/terms"];
 
 export const dynamic = "force-dynamic"; // product pages come and go with the admin's catalogue
 

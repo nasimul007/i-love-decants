@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero, RouteView } from "@/components/ui/PageHero";
-import { POSTS } from "@/lib/blog";
+import { POSTS, blogCovers } from "@/lib/blog";
 import { dateLocale } from "@/lib/i18n";
 import { getPrefs, getT } from "@/lib/i18n/server";
 
@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** Every question on its own page; this list links to them all, newest first. */
 export default async function BlogPage() {
-  const [t, { lang }] = await Promise.all([getT(), getPrefs()]);
+  const [t, { lang }, covers] = await Promise.all([getT(), getPrefs(), blogCovers()]);
   const posts = [...POSTS].sort((a, b) => b.published.localeCompare(a.published));
   return (
     <RouteView>
@@ -29,6 +29,8 @@ export default async function BlogPage() {
         <div className="container blog-list">
           {posts.map((p) => (
             <article className="faq-card blog-card" key={p.slug} lang={p.lang}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {covers[p.slug] && <Link href={`/blog/${p.slug}`} tabIndex={-1} aria-hidden="true"><img className="blog-card-cover" src={`/api/images/${covers[p.slug]}`} alt="" loading="lazy" /></Link>}
               <h2><Link href={`/blog/${p.slug}`}>{p.title}</Link></h2>
               <p>{p.description}</p>
               <time dateTime={p.published}>{new Date(p.published).toLocaleDateString(dateLocale(lang), { day: "numeric", month: "long", year: "numeric" })}</time>

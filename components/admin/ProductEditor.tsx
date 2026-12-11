@@ -17,7 +17,7 @@ const draftOf = ({ id: _i, images: _img, keyNotes, ...rest }: ProductDetails): D
 
 /** Photos of one perfume: upload several, choose the main one, re-order, delete. Stored in the database. */
 /** Photos of a perfume (`owner` = its number id) or an oil / gift set (`owner` = "oil-…" / "gift-…"). */
-export function PhotoManager({ p, hint }: { p: { id: number | string; name: string; images: number[] }; hint?: string }) {
+export function PhotoManager({ p, hint, max = 8 }: { p: { id: number | string; name: string; images: number[] }; hint?: string; max?: number }) {
   const { showToast } = useUI();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -27,7 +27,7 @@ export function PhotoManager({ p, hint }: { p: { id: number | string; name: stri
     if (!files?.length) return;
     setBusy(true); setMsg("");
     let added = 0;
-    for (const f of Array.from(files).slice(0, Math.max(0, 8 - p.images.length))) {
+    for (const f of Array.from(files).slice(0, Math.max(0, max - p.images.length))) {
       try {
         const res = await adminApi.uploadProductImage(p.id, await shrinkImage(f));
         if (!res.ok) { setMsg(res.error ?? "Upload failed."); break; }
@@ -55,7 +55,7 @@ export function PhotoManager({ p, hint }: { p: { id: number | string; name: stri
             </figcaption>
           </figure>
         ))}
-        {p.images.length < 8 && (
+        {p.images.length < max && (
           <label style={{ width: 112, height: 112, display: "grid", placeItems: "center", textAlign: "center", border: `2px dashed ${dragging ? "var(--rose-deep)" : "var(--line)"}`, borderRadius: ".7rem", cursor: busy ? "progress" : "pointer", color: "var(--rose-deep)", background: dragging ? "#fbf1f3" : undefined, fontSize: ".78rem", fontWeight: 700, padding: ".4rem" }}
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
             onDrop={(e) => { e.preventDefault(); setDragging(false); if (!busy) void upload(e.dataTransfer.files); }}>

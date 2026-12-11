@@ -17,7 +17,7 @@
   --deal: #9c5418;
   --deal-pale: #f8ead8;
   --ink: #352e30;
-  --muted: #746b6d;
+  --muted: #6b6264; /* 4.7:1 or better on every cream panel (launch checklist; was #746b6d, 4.5:1 on the page headers) */
   --faint: #9e9495;
   --line: rgba(84, 66, 69, 0.14);
   --white-glass: rgba(255, 253, 249, 0.82);
@@ -4751,6 +4751,16 @@ button.rating-mini:hover { text-decoration-color: currentColor; }
 :is(h1, h2, h3, h4, .hero-title, .brand-tag, .page-hero h1):lang(bn) { line-height: 1.32; font-synthesis-weight: none; }
 body:lang(bn) { line-height: 1.75; }
 
+/* ── Readable contrast (launch checklist, WCAG AA 4.5:1 for small text). Day mode only: the night-mode rules below come later and win. ── */
+.eyebrow, .note-level dt, .size-label small { color: #8a4d61; } /* small rose text: was 4.0–4.3:1 on the cream panels */
+.size-option .size-option-sprays { color: var(--muted); } /* was 3.6:1 */
+.size-option.is-active .size-option-sprays { color: #fff; } /* on the rose chosen size: 4.7:1 (78% white was 3.6:1) */
+.footer-bottom { color: rgba(255, 255, 255, 0.66); } /* "©" was 3.9:1 */
+.footer-bottom .footer-admin-link { color: rgba(255, 255, 255, 0.66); }
+.footer-brand p { color: rgba(255, 255, 255, 0.72); }
+.cta-wa-btn, .nav-quick.is-wa { background: #15803d; } /* WhatsApp green deep enough for white text (5:1; #25D366 was 2:1) */
+.cta-wa-btn { box-shadow: 0 10px 25px rgba(21, 128, 61, 0.28); }
+
 /* ── Night mode (visitor taps the moon; saved in a cookie). Shop only: the admin has no .site-header. ── */
 :root[data-theme="dark"]:has(.site-header) {
   color-scheme: dark;
@@ -5025,6 +5035,13 @@ a.product-name-button { display: block; }
 :is(.blog-body, .blog-byline, .blog-more) a:not(.btn) { color: inherit; text-decoration: underline; text-decoration-color: var(--rose); text-underline-offset: 0.2em; }
 .blog-table { margin: 1rem 0; border-collapse: collapse; }
 .blog-table :is(th, td) { padding: 0.5rem 1.2rem 0.5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+.blog-cover, .blog-card-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--sand); } /* fixed shape: no jump while it loads */
+.blog-cover { margin: 1rem 0 1.5rem; border-radius: 1.25rem; }
+.blog-card-cover { margin-bottom: 1rem; border-radius: 1rem; }
+.blog-cta { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.75rem 0; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--paper); }
+.blog-cta p { margin: 0; font-weight: 600; line-height: 1.5; }
+.blog-cta .btn { flex-shrink: 0; }
+@media (max-width: 560px) { .blog-cta { flex-direction: column; align-items: stretch; text-align: center; } }
 .blog-more { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .blog-more h2 { font-size: 1.3rem; }
 .blog-more ul { margin-bottom: 1.5rem; padding-left: 1.2rem; }

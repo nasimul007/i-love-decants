@@ -201,7 +201,18 @@ export const adminApi = {
     await this.photosChanged();
     return res;
   },
-  async photosChanged() { await Promise.all([refresh(ADMIN.productDetails), refresh(ADMIN.catalog), refresh("/api/products"), refresh("/api/custom-design"), refresh(ADMIN.reviews)]); },
+  /* Privacy Policy / Terms pages (Admin → Content → Pages) */
+  async savePage(key: string, d: { title: string; lead: string; body: string }): Promise<ServiceResult<unknown>> {
+    const res = await call("PATCH", `/api/admin/pages/${key}`, d);
+    await refresh("/api/admin/pages");
+    return res;
+  },
+  async resetPage(key: string): Promise<ServiceResult<unknown>> {
+    const res = await call("DELETE", `/api/admin/pages/${key}`);
+    await refresh("/api/admin/pages");
+    return res;
+  },
+  async photosChanged() { await Promise.all([refresh(ADMIN.productDetails), refresh(ADMIN.catalog), refresh("/api/products"), refresh("/api/custom-design"), refresh("/api/blog-photos"), refresh(ADMIN.reviews)]); },
 
   /* FAQ */
   async faqOp(op: () => Promise<ServiceResult<AdminFaq[]>>): Promise<ServiceResult<unknown>> {

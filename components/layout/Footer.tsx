@@ -45,7 +45,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container footer-bottom">
-        <span>© {new Date().getFullYear()} I Love Decants. · <Link className="footer-admin-link" href="/admin" lang="en">Admin</Link></span>
+        <span>© {new Date().getFullYear()} I Love Decants. · <Link className="footer-admin-link" href="/privacy">{t("Privacy Policy")}</Link> · <Link className="footer-admin-link" href="/terms">{t("Terms of Service")}</Link> · <Link className="footer-admin-link" href="/admin" lang="en">Admin</Link></span>
         <div className="footer-socials" aria-label={t("Social media")}>
           <a href={CONFIG.facebook} target="_blank" rel="noreferrer" aria-label="Facebook"><FacebookIcon width={17} height={17} /></a>
           {CONFIG.instagram && <a href={CONFIG.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><InstagramIcon width={17} height={17} /></a>}
