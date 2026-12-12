@@ -22,6 +22,7 @@ export function Footer() {
             <Link href="/products?tab=oils">{t("Perfume oils")}</Link>
             <Link href="/products?tab=gifts">{t("Gift sets")}</Link>
             <Link href="/custom">{t("Custom engraving")}</Link>
+            <Link href="/find-your-scent">{t("Find Your Scent")}</Link>
           </div>
         </div>
         <div className="footer-column">

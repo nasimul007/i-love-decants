@@ -18,6 +18,7 @@ import { NoticeBar } from "./NoticeBar";
 const NAV = [
   { href: "/", label: "Home", note: "Start here", Icon: HomeIcon },
   { href: "/products", label: "Products", note: "Decants, oils & gift sets", Icon: BottleIcon },
+  { href: "/find-your-scent", label: "Find Your Scent", note: "A quick quiz to pick a perfume", Icon: SearchIcon, phoneOnly: true }, // desktop bar is full; reached from Products and the footer there
   { href: "/custom", label: "Custom Design", note: "Engrave a bottle", Icon: PenIcon },
   { href: "/reviews", label: "Reviews", note: "What customers say", Icon: StarIcon },
   { href: "/blog", label: "Blog", note: "Decant questions, answered", Icon: BookIcon },
@@ -146,7 +147,7 @@ export function Header() {
           <Link className="brand" href="/" aria-label={t("I Love Decants home")}><Brand /></Link>
           <nav className={`nav-links${menuOpen ? " is-open" : ""}`} id="navLinks" aria-label={t("Main navigation")}>
             {NAV.map((n, i) => (
-              <Link key={n.href} className="nav-link" style={{ "--i": i } as CSSProperties} href={n.href} aria-current={pathname === n.href || (n.href !== "/" && pathname.startsWith(`${n.href}/`)) ? "page" : undefined}><NavItem {...n} /></Link>
+              <Link key={n.href} className={`nav-link${"phoneOnly" in n ? " phone-only" : ""}`} style={{ "--i": i } as CSSProperties} href={n.href} aria-current={pathname === n.href || (n.href !== "/" && pathname.startsWith(`${n.href}/`)) ? "page" : undefined}><NavItem {...n} /></Link>
             ))}
             {hasFaq && <Link className="nav-link" style={{ "--i": NAV.length } as CSSProperties} href="/faq" aria-current={pathname === "/faq" ? "page" : undefined}><NavItem label="FAQ" note="Quick answers" Icon={HelpIcon} /></Link>}
             <div className="nav-extra" style={{ "--i": NAV.length + 1 } as CSSProperties}>

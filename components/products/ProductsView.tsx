@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useT } from "@/components/providers/PrefsProvider";
 import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
@@ -163,6 +164,7 @@ export function ProductsView() {
             <div className="catalog-toolbar">
               <div>
                 <button className="btn btn-secondary btn-small mobile-filter-button" type="button" aria-controls="filtersPanel" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}>{t("Filters")}</button>
+                <Link className="btn btn-secondary btn-small" href="/find-your-scent">{t("Find Your Scent")}</Link>
                 <span className="catalog-count">
                   {t(items.length === 1 ? "{n} scent" : "{n} scents", { n: items.length })}{query ? ` ${t("matching “{q}”", { q: query })}` : ""}
                 </span>
