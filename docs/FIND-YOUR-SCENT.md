@@ -19,7 +19,10 @@ One question per screen, then the best matches:
 
 The results show 4 perfumes at a time, sorted by points; ties go to featured perfumes, then the cheaper one. Each card has a “Matches: …” line explaining why it was picked. **Show different ones** shows the next 4, and there are also **Start again** and **Browse all perfumes** buttons. If the hard limits (audience, notes to avoid, budget) remove every perfume, the page shows the closest perfumes and says so instead of an empty page.
 
-Entry points: the phone menu, the products page (button next to the scent count), the footer (“Explore”) and the sitemap. The desktop top bar has no room for one more link without moving the cart button, so it was left unchanged.
+Entry points:
+- **Desktop:** a “Find Your Scent” button beside the search box. To make room, the search box starts at 170px wide (it still widens when clicked, and the button hides while it does), and the **Contact** link left the desktop menu. Contact is still one click away through the round chat button, which now also lists **Call or SMS** (phone dialer) and **All contact options** (opens `/contact`), and through the footer.
+- **Phones and tablets:** the menu has both Find Your Scent and Contact; the top-bar button is hidden.
+- **Everywhere:** a button next to the scent count on the products page, a footer link (“Explore”), and the sitemap.
 
 ## Files
 
@@ -29,7 +32,8 @@ Entry points: the phone menu, the products page (button next to the scent count)
 | `lib/finder.check.ts` | Self-check. Run `npx tsx lib/finder.check.ts`; it prints `finder ok` |
 | `components/finder/ScentFinder.tsx` | The quiz screen (client component). Gets products and categories from `useCatalog()`, the same source as the shop |
 | `app/(shop)/find-your-scent/page.tsx` | The page, its title and description |
-| `components/layout/Header.tsx` | Phone-menu item (`phoneOnly`) |
+| `components/layout/Header.tsx` | Desktop button (`.finder-btn`); Find Your Scent and Contact menu items are `phoneOnly` (shown only in the phone menu) |
+| `components/layout/ChatWidget.tsx` | Chat panel gains “Call or SMS” and “All contact options”; internal links open in the same tab and close the panel |
 | `components/products/ProductsView.tsx`, `components/layout/Footer.tsx`, `app/sitemap.ts` | Links |
 | `app/globals.css` | “Find Your Scent” block at the end (reuses the existing `filter-chip`, `btn` and `product-grid` styles) |
 | `lib/i18n/bn.ts` | Bangla text for every new line |
@@ -59,5 +63,6 @@ Nothing below is needed for launch. These are the next steps if the shop wants m
   - the fallback;
   - keyboard use, focus moving to each new question;
   - phone menu, Bangla, night mode;
+  - a separate top-bar run (92 checks): the header fits at 1025 to 1920px in both languages and themes, also with the search box clicked; Contact is hidden on desktop and kept in the phone menu; the chat panel has 5 options, works in Bangla, and fits down to 320×568;
   - no sideways scroll, cards lining up, no console errors.
 - The existing layout and launch-checklist suites still pass. The round-2 suite flags one problem this change did not cause: the small grey line “Lasting is a general guide…” on product pages has low contrast (2.78:1, needs 4.5:1). It only appears once a perfume has wear time set.

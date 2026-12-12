@@ -859,4 +859,7 @@ export const BN: Record<string, string> = {
   "Browse all perfumes": "সব পারফিউম দেখুন",
   "Still unsure?": "এখনো নিশ্চিত নন?",
   "Message us and we’ll help you choose.": "মেসেজ দিন, বাছতে সাহায্য করব।",
+  "Call or SMS": "কল বা এসএমএস",
+  "All contact options": "যোগাযোগের সব উপায়",
+  "Form, phone and FAQ": "ফর্ম, ফোন ও প্রশ্নোত্তর",
 };

@@ -514,7 +514,7 @@ main > section > .container {
 }
 
 .search-input {
-  width: clamp(190px, 18vw, 270px);
+  width: 170px; /* narrow so the Find Your Scent button fits; widens on focus */
   height: 44px;
   padding: 0 1rem 0 2.55rem;
   border: 1px solid var(--line);
@@ -2667,7 +2667,7 @@ main > section > .container {
   }
 
   .search-input {
-    width: 190px;
+    width: 170px;
   }
 
   .hero-grid {
@@ -5066,4 +5066,6 @@ a.product-name-button { display: block; }
 .finder-why { margin: 0; font-size: .85rem; color: var(--muted); text-transform: capitalize; }
 .filter-chip input:disabled + span { opacity: .45; cursor: not-allowed; }
 .nav-link.phone-only { display: none; }
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) { .nav-link.phone-only { display: flex; } }
+.finder-btn { white-space: nowrap; }
+.header-actions:has(.search-input:focus) .finder-btn { display: none; } /* the widening search box takes its place */
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) { .nav-link.phone-only { display: flex; } .finder-btn { display: none; } }

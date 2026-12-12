@@ -18,11 +18,11 @@ import { NoticeBar } from "./NoticeBar";
 const NAV = [
   { href: "/", label: "Home", note: "Start here", Icon: HomeIcon },
   { href: "/products", label: "Products", note: "Decants, oils & gift sets", Icon: BottleIcon },
-  { href: "/find-your-scent", label: "Find Your Scent", note: "A quick quiz to pick a perfume", Icon: SearchIcon, phoneOnly: true }, // desktop bar is full; reached from Products and the footer there
+  { href: "/find-your-scent", label: "Find Your Scent", note: "A quick quiz to pick a perfume", Icon: SearchIcon, phoneOnly: true }, // desktop: the button beside the search box
   { href: "/custom", label: "Custom Design", note: "Engrave a bottle", Icon: PenIcon },
   { href: "/reviews", label: "Reviews", note: "What customers say", Icon: StarIcon },
   { href: "/blog", label: "Blog", note: "Decant questions, answered", Icon: BookIcon },
-  { href: "/contact", label: "Contact", note: "WhatsApp, Messenger, phone", Icon: ChatIcon },
+  { href: "/contact", label: "Contact", note: "WhatsApp, Messenger, phone", Icon: ChatIcon, phoneOnly: true }, // desktop: the chat button covers it
 ];
 
 function NavItem({ label, note, Icon }: { label: string; note: string; Icon: (p: SVGProps<SVGSVGElement>) => ReactNode }) {
@@ -157,6 +157,7 @@ export function Header() {
             </div>
           </nav>
           <div className="header-actions">
+            <Link className="btn btn-secondary btn-small finder-btn" href="/find-your-scent" aria-current={pathname === "/find-your-scent" ? "page" : undefined}>{t("Find Your Scent")}</Link>
             <SearchBox />
             <PrefSwitches />
             <button
