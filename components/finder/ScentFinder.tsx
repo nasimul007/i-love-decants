@@ -23,11 +23,10 @@ export function ScentFinder() {
   const heading = useRef<HTMLHeadingElement>(null);
 
   const steps = useMemo<Step[]>(() => {
-    const families = categories.filter((c) => products.some((p) => p.family.toLowerCase() === c.toLowerCase()));
     const notes = commonNotes(products).map((n): [string, string] => [n, n]);
     const s: (Step | false)[] = [
       products.some((p) => p.audience) && { key: "audience", title: "Who is it for?", options: [["Women", "Her (feminine scents)"], ["Men", "Him (masculine scents)"], ["", "Doesn’t matter"]] },
-      { key: "families", title: "Which smells do you like?", hint: "Pick up to 2.", max: 2, skip: true, options: families.map((f) => [f, f]) },
+      { key: "families", title: "Which smells do you like?", hint: "Pick up to 2.", max: 2, skip: true, options: categories.map((f) => [f, f]) },
       notes.length > 0 && { key: "loves", title: "Any notes you love?", hint: "Pick up to 3, or skip.", max: 3, skip: true, options: notes },
       notes.length > 0 && { key: "avoids", title: "Anything you don’t like?", hint: "We’ll leave these out.", max: 3, skip: true, options: notes },
       { key: "weather", title: "Which weather?", options: [["hot", "Hot days (summer)"], ["cool", "Cool days (winter)"], ["", "All year"]] },

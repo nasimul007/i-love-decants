@@ -91,7 +91,7 @@ function CategoryEditor() {
 
   return (
     <>
-      <Panel title="Scent families" subtitle="The five families used as filters in the shop: Fresh, Floral, Amber, Woods and Fruity. They are fixed; hiding one also hides its perfumes.">
+      <Panel title="Scent families" subtitle="The five families used as filters in the shop: Fresh, Floral, Amber, Woody and Fruity. They are fixed; hiding one also hides its perfumes.">
         <p className="admin-form-msg" aria-live="polite" style={{ marginBottom: ".8rem" }}>{msg}</p>
         <table className="admin-table">
           <thead><tr><th>Family</th><th>Perfumes</th><th>Status</th><th>Actions</th></tr></thead>

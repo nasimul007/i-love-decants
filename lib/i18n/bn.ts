@@ -78,7 +78,7 @@ export const BN: Record<string, string> = {
   "Fresh": "ফ্রেশ",
   "Floral": "ফ্লোরাল",
   "Amber": "অ্যাম্বার",
-  "Woods": "উডি",
+  "Woody": "উডি",
   "Fruity": "ফ্রুটি",
   "Strength": "ঘনত্ব",
   "Strength:": "শক্তি:",

@@ -9,10 +9,10 @@ One question per screen, then the best matches:
 | # | Question | Answers | Product field it uses | Effect |
 |---|---|---|---|---|
 | 1 | Who is it for? | Her / Him / Doesn’t matter | `audience` (Men, Women, Unisex) | Removes perfumes made for the other side. Unisex and blank always stay. Step is hidden while no perfume has an audience set. |
-| 2 | Which smells do you like? (up to 2) | the scent families in use | `family` (admin categories) | +3 points |
+| 2 | Which smells do you like? (up to 2) | every family the admin hasn’t hidden (Fresh, Floral, Amber, Woody, Fruity) | `family` (admin categories) | +3 points |
 | 3 | Any notes you love? (up to 3) | 16 notes from the catalogue | `keyNotes` + `top`/`heart`/`base` | +2 points per note |
 | 4 | Anything you don’t like? (up to 3) | same 16 notes | same | Removes perfumes that contain the note |
-| 5 | Which weather? | Hot / Cool / All year | `family` name | +1 when the family name fits (fresh, citrus, floral, fruity… for hot; amber, woods, oud, spicy, vanilla… for cool) |
+| 5 | Which weather? | Hot / Cool / All year | `family` name | +1 when the family name fits (fresh, citrus, floral, fruity… for hot; amber, woody, oud, spicy, vanilla… for cool) |
 | 6 | How long should it last? | A few hours / Most of the day / All day and night | `lasting` (lower bound: under 6 h, 6 to 9 h, 10 h or more) | +1. Step is hidden while no perfume has wear time set. |
 | 7 | Already love one of ours? | dropdown of all perfumes | `family` + notes | +3 same family, +1 per shared note; the chosen perfume itself is never shown |
 | 8 | Budget for the smallest decant | Up to ৳300 / ৳600 / ৳1000 / Any | cheapest active size (`priceFrom`) | Removes perfumes above the budget |
@@ -37,6 +37,10 @@ Entry points:
 | `components/products/ProductsView.tsx`, `components/layout/Footer.tsx`, `app/sitemap.ts` | Links |
 | `app/globals.css` | “Find Your Scent” block at the end (reuses the existing `filter-chip`, `btn` and `product-grid` styles) |
 | `lib/i18n/bn.ts` | Bangla text for every new line |
+
+## Woods renamed to Woody
+
+The family is now called **Woody** everywhere. Migration `20261212170000_woody_family` renames the category in place (same id, hidden flag and order), moves its perfumes, and moves any sale on it (`family:woods` → `family:woody`). It runs automatically on the next deploy (`prisma migrate deploy`). Code defaults (`lib/config.ts FAMILIES`, the built-in catalogue, the admin hint and the Bangla text “উডি”) say Woody too. Old orders keep the text they were placed with.
 
 ## Admin ↔ storefront
 
