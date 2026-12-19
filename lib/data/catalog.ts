@@ -21,7 +21,7 @@ export const PRODUCTS: Product[] =
 {
   id: 2,
   name: "Soft Oud",
-  family: "Woods",
+  family: "Woody",
   badge: "Quiet depth",
   notes: "Saffron · soft oud · skin amber",
   description: "Oud made calm and wearable: warm, smooth, and intimate rather than loud. A reassuring evening scent with an easy, polished trail.",

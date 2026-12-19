@@ -201,7 +201,29 @@ export const adminApi = {
     await this.photosChanged();
     return res;
   },
-  async photosChanged() { await Promise.all([refresh(ADMIN.productDetails), refresh(ADMIN.catalog), refresh("/api/products"), refresh("/api/custom-design"), refresh(ADMIN.reviews)]); },
+  /* Blog posts (Admin → Home page & content → Blog posts). slug null = a new post. */
+  async saveBlogPost(slug: string | null, d: Record<string, unknown>): Promise<ServiceResult<unknown>> {
+    const res = slug ? await call("PATCH", `/api/admin/blog/${slug}`, d) : await call("POST", "/api/admin/blog", d);
+    await Promise.all([refresh("/api/admin/blog"), refresh("/api/blog-photos")]);
+    return res;
+  },
+  async deleteBlogPost(slug: string): Promise<ServiceResult<unknown>> {
+    const res = await call("DELETE", `/api/admin/blog/${slug}`);
+    await Promise.all([refresh("/api/admin/blog"), refresh("/api/blog-photos")]);
+    return res;
+  },
+  /* Privacy Policy / Terms pages (Admin → Content → Pages) */
+  async savePage(key: string, d: { title: string; lead: string; body: string }): Promise<ServiceResult<unknown>> {
+    const res = await call("PATCH", `/api/admin/pages/${key}`, d);
+    await refresh("/api/admin/pages");
+    return res;
+  },
+  async resetPage(key: string): Promise<ServiceResult<unknown>> {
+    const res = await call("DELETE", `/api/admin/pages/${key}`);
+    await refresh("/api/admin/pages");
+    return res;
+  },
+  async photosChanged() { await Promise.all([refresh(ADMIN.productDetails), refresh(ADMIN.catalog), refresh("/api/products"), refresh("/api/custom-design"), refresh("/api/blog-photos"), refresh(ADMIN.reviews)]); },
 
   /* FAQ */
   async faqOp(op: () => Promise<ServiceResult<AdminFaq[]>>): Promise<ServiceResult<unknown>> {

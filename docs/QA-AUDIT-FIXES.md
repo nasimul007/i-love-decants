@@ -423,3 +423,64 @@ Built to Google Search Central's own guidance (merchant listings, product varian
 - Upload product photos: Google's merchant listings (price and picture in results) need at least one real photo per perfume.
 - When the domain is connected, set `NEXT_PUBLIC_SITE_URL` (e.g. `https://ilovedecants.com`) in Vercel and redeploy, then submit `/sitemap.xml` in Google Search Console.
 - Vercel's bot protection can block Facebook/WhatsApp link previews; check Vercel → Firewall if previews don't show.
+
+---
+
+## Launch checklist (12 Dec 2026, branch `claude/launch-checklist`)
+
+Branch made from `main` at `a953e51`. Not merged yet. Final QA (12 Dec): a clean database built from the migrations, a clean build, 800+ automated checks and a 30-page sweep (contrast, links, alt text, titles, phone layout, speed), all passing. Everything below was tested on a local production build (PC 1920/1440, tablet 768, phone 390; day and night; English and Bangla), including every admin ↔ shop connection it touches.
+
+### Result per item
+
+| # | Item | Result | Where |
+| --- | --- | --- | --- |
+| 1 | Privacy policy page | **Added** | `/privacy`: `app/(shop)/privacy/page.tsx`, text in `lib/legal.ts`, layout `components/ui/LegalPage.tsx` |
+| 2 | Terms page | **Added** | `/terms`: `app/(shop)/terms/page.tsx`, same files |
+| 3 | API keys off the front end | Pass | `.env`/`.env.local` in `.gitignore`; the only public variable is `NEXT_PUBLIC_SITE_URL` (`lib/config.ts`) |
+| 4 | Force HTTPS | Pass | Vercel: http → 308 to https, `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` |
+| 5 | Cookie banner | Pass, not needed | Only functional cookies: sign-in (`lib/server/auth.ts`), `ild-lang` / `ild-theme` (`components/providers/PrefsProvider.tsx`). Analytics is cookieless. |
+| 6 | Meta title and description | Pass | Every indexable page has its own; checkout/account/confirmation/404 are `noindex` |
+| 7 | Social preview image | Pass | `app/opengraph-image.tsx`, one per perfume, and now the blog cover photo per post |
+| 8 | Favicon | **Fixed** | New `app/apple-icon.tsx` (PNG of `app/icon.svg` for iPhone and browsers without SVG icons) |
+| 9 | Sitemap and robots.txt | Pass | `app/sitemap.ts` (now also `/privacy`, `/terms`), `app/robots.ts` |
+| 10 | Alt text | Pass | No `<img>` without `alt` |
+| 11 | Compress images | Pass | Every upload goes through `lib/imageResize.ts` (WebP, max 1400px); `/api/images/[id]` cached a year |
+| 12 | Load speed | **Fixed** | Home page jumped (layout shift 0.156) when the hero price arrived; now rendered on the server (`app/(shop)/page.tsx`, `FromPrice.tsx` removed) |
+| 13 | Colour contrast | **Fixed** | `app/globals.css` "Readable contrast" block + `--muted: #6b6264`. All text on 11 key pages passes WCAG AA (4.5:1) in day and night, PC and phone. WhatsApp buttons #15803d; rating stars #935f14. |
+| 14 | Mobile | Pass | No sideways scrolling anywhere |
+| 15 | Custom 404 | Pass | `app/not-found.tsx` |
+| 16 | Broken links | Pass | All internal links 200; WhatsApp, Messenger, Facebook answer |
+| 17 | Form validation | Pass | zod on every API route; client checks on checkout, contact, sign-up, review forms |
+| 18 | Spam protection | **Fixed** | Per-IP limits: orders 20/hour (`app/api/orders/route.ts`), coupon checks 30/15 min (`app/api/coupons/validate/route.ts`) |
+| 19 | Analytics | **Added** | Vercel Web Analytics in `components/layout/SiteShell.tsx` (shop pages only) |
+| 20 | Product page empty sides | **Fixed** | `.product-page` in `app/globals.css`: no window frame, full content width (same as header), picture stays in view on PC; phone keeps the pinned price bar |
+| 21 | Blog | **Done** | Posts rewritten to read naturally; shop button cards between paragraphs; one cover photo per post; **posts are now written and edited in the admin** (`BlogPost` table, format in `lib/blogText.ts`, drawn by `PostBody` in `lib/blog.tsx`) |
+
+### What the admin can now do
+
+- **Admin → Home page & content → Pages:** edit the title, intro and text of the Privacy Policy and Terms. In the text, a line starting with `## ` is a heading and an empty line separates paragraphs. Saved pages show exactly as typed (also on the Bangla site); "Back to original" restores the built-in, translated text.
+- **Admin → Home page & content → Blog posts:** add, edit, hide/show and delete posts. Fields: title, address (`/blog/<address>`, set once), one-sentence summary (blog list and Google), language (English/Bangla), date, text. The text format (also shown in the admin):
+  - an empty line starts a new paragraph; `## ` starts a heading; `- ` bullets; `1. ` numbered steps;
+  - `[link text](/products)` a link (only site paths `/…` and `https://` are allowed; anything else stays plain text);
+  - `>> Line of text | Button | /products` a button card;
+  - `{{sprays}}` the sprays-per-size table; `{{delivery-dhaka}}` / `{{delivery-outside}}` today's delivery charge.
+  Hidden posts give 404 and leave the blog list and sitemap; deleting a post also deletes its cover photo.
+- **Admin → Home page & content → Blog photos:** one cover photo per post. It shows at the top of the post, on the blog list, as the share picture and in Google's data. Delete the old one to add a new one.
+
+### Technical notes for the developer
+
+| Area | Detail |
+| --- | --- |
+| **Database** | **Two migrations**, applied by `vercel-build` (`prisma migrate deploy`), both checked on an empty database: `20261212120000_site_pages` adds `SitePage(key, title, lead, body, updatedAt)` (no row = built-in text from `lib/legal.ts`); `20261212140000_blog_posts` adds `BlogPost(slug, title, description, body, lang, published, visible, updatedAt)` **and inserts the five existing posts** word for word (`ON CONFLICT DO NOTHING`). |
+| New API | `GET/POST /api/admin/blog`, `PATCH/DELETE /api/admin/blog/[slug]` (staff with Content permission; zod in `postFields`, `lib/blogText.ts`; address `a-z0-9-` ≤80, title ≤140, summary ≤300, text ≤30,000, language `en`/`bn`; duplicate address 409). `GET /api/admin/pages`, `PATCH`/`DELETE /api/admin/pages/[key]` (staff with Content permission; key `privacy` or `terms`; zod: title ≤120, intro ≤300, text ≤20,000 with at least one paragraph). `GET /api/blog-photos` (public: each post's cover id). |
+| Blog photos | Stored in `ProductImage` with `itemId = "blog-<slug>"`. `photoOwner()` in `lib/server/images.ts` maps them to the Content permission and a limit of 1 (`max`). `blogCovers()` in `lib/blog.tsx` reads them. |
+| Page text format | `toText()` / `fromText()` in `lib/legal.ts` convert between sections and the admin's text (round-trip tested). |
+| Analytics | Vercel → project → **Analytics** → enable Web Analytics, then redeploy. Until then the console shows a harmless 404 for `/_vercel/insights/script.js`. |
+| Rate limits | Use the existing in-memory limiter (`lib/server/http.ts`): each server instance counts separately, so it slows bots rather than hard-blocking them. Move to a shared store (e.g. Upstash Redis) if spam becomes real. |
+| Bangla | All new shop text is in `lib/i18n/bn.ts`. Text staff type in the admin is shown as typed. |
+| Safety | Post text is never treated as HTML: `parseBlog()` builds headings, lists, links and buttons from plain text, and `safeHref()` only allows `/…` and `https://` links (round-trip and unsafe-link checks in the tests). |
+
+### For the owner, before launch
+
+- Read the Privacy Policy and Terms (drafted from how the site works today; not legal advice) and edit them in the admin if anything is wrong.
+- Upload a cover photo for each blog post.

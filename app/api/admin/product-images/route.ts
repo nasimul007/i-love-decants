@@ -4,7 +4,7 @@ import { requireStaff } from "@/lib/server/auth";
 import { HttpError, ok, route } from "@/lib/server/http";
 import { MAX_IMAGE_BYTES, MAX_IMAGES_PER_PRODUCT, photoOwner, sniffImage } from "@/lib/server/images";
 
-/** Staff: add one photo to a perfume (`productId`), an oil / gift set, the Custom design gallery or a review (`itemId`). multipart/form-data with `file`. */
+/** Staff: add one photo to a perfume (`productId`), an oil / gift set, the Custom design gallery a review or a blog post cover (`itemId`). multipart/form-data with `file`. */
 export const POST = route(async (req) => {
   await requireStaff();
   const form = await req.formData().catch(() => { throw new HttpError(400, "Invalid upload."); });
@@ -16,12 +16,12 @@ export const POST = route(async (req) => {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const mime = sniffImage(bytes);
   if (!mime) throw new HttpError(400, "Only JPG, PNG or WebP images are allowed.");
-  const { section, exists } = await photoOwner({ productId, itemId });
+  const { section, exists, max: limit = MAX_IMAGES_PER_PRODUCT } = await photoOwner({ productId, itemId });
   await requireStaff(section);
   if (!exists) throw new HttpError(404, "Product not found.");
   const owner = productId !== null ? { productId } : { itemId };
-  if ((await db.productImage.count({ where: owner })) >= MAX_IMAGES_PER_PRODUCT) {
-    throw new HttpError(400, `A product can have at most ${MAX_IMAGES_PER_PRODUCT} photos.`);
+  if ((await db.productImage.count({ where: owner })) >= limit) {
+    throw new HttpError(400, limit === 1 ? "This already has a photo. Delete it first to add a new one." : `A product can have at most ${limit} photos.`);
   }
   const max = await db.productImage.aggregate({ where: owner, _max: { sort: true } });
   const img = await db.productImage.create({

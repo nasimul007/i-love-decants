@@ -6,13 +6,17 @@ import { ReviewsStrip } from "@/components/home/ReviewsStrip";
 import { FeaturedRail } from "@/components/home/FeaturedRail";
 import { RouteView } from "@/components/ui/PageHero";
 import { VolumeList } from "@/components/ui/VolumeText";
-import { FromPrice } from "@/components/home/FromPrice";
+import { loadCatalog } from "@/lib/server/catalog";
+import { priceFrom } from "@/lib/volumes";
+import type { Product } from "@/types";
 import { money } from "@/lib/format";
 import { DELIVERY_CHARGE } from "@/lib/config";
 import { getT } from "@/lib/i18n/server";
 
 export default async function HomePage() {
   const t = await getT();
+  // Lowest live price, worked out here so the button arrives with its final text (filled in later, it made the page jump).
+  const prices = ((await loadCatalog().catch(() => ({ products: [] }))).products as unknown as Product[]).map(priceFrom).filter((p) => p > 0);
   return (
     <RouteView>
       <section className="home-hero" aria-labelledby="homeTitle">
@@ -23,7 +27,7 @@ export default async function HomePage() {
             <h1 className="hero-title" id="homeTitle">{t("A little scent.")}<br /><em>{t("A lot of feeling.")}</em></h1>
             <p className="hero-description">{t("Try authentic perfumes in small sizes,")} <VolumeList separator="range" />{t(".")} {t("Pay only for what you will actually wear.")}</p>
             <div className="hero-actions">
-              <Link className="btn btn-primary" href="/products">{t("Shop decants")}<FromPrice /> <span aria-hidden="true">→</span></Link>
+              <Link className="btn btn-primary" href="/products">{t("Shop decants")}{prices.length > 0 && ` ${t("from {price}", { price: money(Math.min(...prices)) })}`} <span aria-hidden="true">→</span></Link>
               <Link className="btn btn-secondary" href="/custom">{t("Personalise a bottle")}</Link>
             </div>
             <div className="hero-promise" aria-label={t("Store promises")}>

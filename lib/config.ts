@@ -50,7 +50,7 @@ export const OIL_ML = 6;
  * Perfume parameters (Level 1). Strength, family, audience and lasting are separate fields, never one "type".
  * Families follow Michael Edwards' wheel (Amber, not "Oriental"), with Fruity kept as its own family by client choice.
  */
-export const FAMILIES = ["Fresh", "Floral", "Amber", "Woods", "Fruity"] as const;
+export const FAMILIES = ["Fresh", "Floral", "Amber", "Woody", "Fruity"] as const;
 export const AUDIENCES = ["Men", "Women", "Unisex"] as const;
 export const STRENGTHS = ["EDC", "EDT", "EDP", "Parfum/Extrait", "Attar/oil", "Other"] as const;
 /** Wear-time ranges in hours. Admin picks one only after a wear test; blank = untested (never guessed from strength). */

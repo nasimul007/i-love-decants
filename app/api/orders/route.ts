@@ -3,7 +3,7 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import { db } from "@/lib/db";
 import { currentCustomer, requireStaff } from "@/lib/server/auth";
 import { couponDiscount, loadCatalog, priceLine, type PricedLine } from "@/lib/server/catalog";
-import { body, HttpError, ok, route } from "@/lib/server/http";
+import { body, clientIp, HttpError, ok, rateLimit, route } from "@/lib/server/http";
 import { serializeOrder } from "@/lib/server/orders";
 import { assertCouponAllowed } from "@/lib/server/coupons";
 import { lineSchema } from "@/lib/server/schemas";
@@ -32,6 +32,7 @@ const ID_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newId = () => "ILD-" + Array.from({ length: 4 }, () => ID_CHARS[Math.floor(Math.random() * ID_CHARS.length)]).join("");
 
 export const POST = route(async (req) => {
+  rateLimit(`order:${clientIp(req)}`, 20, 60 * 60_000); // spam guard: fake cash-on-delivery orders; generous because mobile networks share one IP between many people
   const input = await body(req, schema);
   const customer = await currentCustomer();
   const charge = deliveryChargeFor(input.delivery.city);

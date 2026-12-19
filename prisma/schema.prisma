@@ -363,3 +363,26 @@ model Review {
   @@index([status, sort])
   @@index([productId, status])
 }
+
+/// Staff-edited text of the Privacy Policy and Terms pages (key "privacy" | "terms"), set in Admin → Content → Pages.
+/// No row = the built-in text in lib/legal.ts. `body`: "## " starts a heading, an empty line separates paragraphs.
+model SitePage {
+  key       String   @id
+  title     String
+  lead      String
+  body      String
+  updatedAt DateTime @updatedAt
+}
+
+/// Blog posts, written in Admin → Home page & content → Blog. `body` uses the plain-text format in lib/blogText.ts.
+/// The cover photo is a ProductImage with itemId "blog-<slug>"; the slug is the address (/blog/<slug>) and never changes.
+model BlogPost {
+  slug        String   @id
+  title       String
+  description String
+  body        String
+  lang        String   @default("en") // "en" | "bn"
+  published   DateTime @default(now())
+  visible     Boolean  @default(true)
+  updatedAt   DateTime @updatedAt
+}

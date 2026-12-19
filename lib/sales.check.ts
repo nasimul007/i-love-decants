@@ -13,7 +13,7 @@ const sales: SaleRule[] = [
 ];
 const quietBloom = saleKeys.perfume(1, " Floral ");
 assert.equal(salePrice(260, quietBloom, sales), 210);              // best of 10% (234) and ৳50 (210); no stacking
-assert.equal(salePrice(300, saleKeys.perfume(2, "Woods"), sales), 300); // no match
+assert.equal(salePrice(300, saleKeys.perfume(2, "Woody"), sales), 300); // no match
 assert.equal(salePrice(350, saleKeys.oil("oil-0"), sales), 245);
 assert.equal(salePrice(1490, saleKeys.gift("gift-trio"), sales), 1490);
 console.log("sales: all checks passed");
