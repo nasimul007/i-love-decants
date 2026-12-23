@@ -153,7 +153,7 @@ export const catalogOps = {
     const anyVolume = vols.some((v) => v !== replaced && !off.includes(v) && prices[String(v)] !== null && prices[String(v)] !== undefined);
     const fullNotOffered = existingFull ? !existingFull.active : false;
     const anyFull = fbLive && full !== null && (full !== undefined || !fullNotOffered);
-    if (!anyVolume && !anyFull) throw bad("Switch on at least one size with a price (otherwise this perfume disappears from the shop; use Disable in Inventory for that).");
+    if (!anyVolume && !anyFull) throw bad("Switch on at least one size with a price (otherwise this perfume disappears from the shop; use Hide in Inventory for that).");
 
     for (const v of vols) {
       const val = prices[String(v)];

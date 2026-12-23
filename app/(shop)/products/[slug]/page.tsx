@@ -10,7 +10,7 @@ import { loadCatalog } from "@/lib/server/catalog";
 import { productRatings } from "@/lib/server/reviews";
 import { SITE_URL } from "@/lib/config";
 import { money } from "@/lib/format";
-import { formatRange, priceFrom, productIdFrom, productPath, volumesOf } from "@/lib/volumes";
+import { priceFrom, productIdFrom, productPath, volumesOf } from "@/lib/volumes";
 import { getT } from "@/lib/i18n/server";
 import type { Product } from "@/types";
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return {};
   const t = await getT();
   const path = productPath(product);
-  const title = t("{name} Perfume Decant, {sizes} | Price in BD | I Love Decants", { name: product.name, sizes: formatRange(volumesOf(product)) });
+  const title = t("{name} Perfume Decant | Price in BD | I Love Decants", { name: product.name });
   const description = t("{name} perfume decant from {price}, with cash on delivery across Bangladesh. {text}", { name: product.name, price: money(priceFrom(product)), text: product.description || product.notes }).slice(0, 160);
   return { title, description, alternates: { canonical: path }, openGraph: { type: "website", siteName: "I Love Decants", url: path, title, description } };
 }

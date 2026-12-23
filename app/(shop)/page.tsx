@@ -10,7 +10,8 @@ import { loadCatalog } from "@/lib/server/catalog";
 import { priceFrom } from "@/lib/volumes";
 import type { Product } from "@/types";
 import { money } from "@/lib/format";
-import { DELIVERY_CHARGE } from "@/lib/config";
+import { CONFIG, DELIVERY_CHARGE, SITE_URL } from "@/lib/config";
+import { JsonLd } from "@/components/ui/JsonLd";
 import { getT } from "@/lib/i18n/server";
 
 export default async function HomePage() {
@@ -19,6 +20,16 @@ export default async function HomePage() {
   const prices = ((await loadCatalog().catch(() => ({ products: [] }))).products as unknown as Product[]).map(priceFrom).filter((p) => p > 0);
   return (
     <RouteView>
+      <JsonLd data={{
+        "@context": "https://schema.org", "@graph": [
+          {
+            "@type": "Organization", "@id": `${SITE_URL}/#shop`, name: CONFIG.brand, url: SITE_URL, logo: `${SITE_URL}/apple-icon`,
+            sameAs: [CONFIG.facebook, CONFIG.instagram].filter(Boolean),
+            contactPoint: { "@type": "ContactPoint", telephone: CONFIG.phoneHref, contactType: "customer service", areaServed: "BD" },
+          },
+          { "@type": "WebSite", name: CONFIG.brand, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#shop` } },
+        ],
+      }} />
       <section className="home-hero" aria-labelledby="homeTitle">
         <HeroMist />
         <div className="container hero-grid">

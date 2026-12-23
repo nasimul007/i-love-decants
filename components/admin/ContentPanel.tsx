@@ -254,8 +254,10 @@ function CustomDesignPhotos() {
 
 type BlogPostRow = { slug: string; title: string; description: string; body: string; lang: "en" | "bn"; published: string; visible: boolean };
 type BlogDraft = Omit<BlogPostRow, "visible"> & { isNew: boolean };
-const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
-const BLOG_HELP = "Empty line = new paragraph · ## Heading · - bullet · 1. step · [link text](/products) · >> Line of text | Button | /products (a button card) · {{sprays}} (sprays table) · {{delivery-dhaka}} / {{delivery-outside}} (delivery charge). Links may only go to this site (/…) or https:// pages.";
+/** Address text while it is being typed: a dash at the end stays, or "my-post" could never be typed. */
+const slugTyping = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-/, "").slice(0, 80);
+const slugify = (s: string) => slugTyping(s).replace(/-$/, "");
+const BLOG_HELP = "Empty line = new paragraph · ## Heading · - bullet · 1. step · [link text](/products) · >> Line of text | Button | /products (a button card) · {{sprays}} on a line of its own, with an empty line before and after (sprays table) · {{delivery-dhaka}} / {{delivery-outside}} (delivery charge). Links may only go to this site (/…) or https:// pages.";
 
 /** Blog posts: write, edit, hide or delete. Readers see only posts set to Showing. */
 function BlogPosts() {
@@ -272,7 +274,7 @@ function BlogPosts() {
   const save = async () => {
     if (!draft) return;
     const { isNew, slug, ...d } = draft;
-    if (await run(adminApi.saveBlogPost(isNew ? null : slug, isNew ? { slug, ...d } : d), isNew ? "Post published." : "Post saved.")) setDraft(null);
+    if (await run(adminApi.saveBlogPost(isNew ? null : slug, isNew ? { slug: slugify(slug), ...d } : d), isNew ? "Post published." : "Post saved.")) setDraft(null);
   };
   const today = new Date().toISOString().slice(0, 10);
   return (
@@ -289,7 +291,7 @@ function BlogPosts() {
           </div>
           <div className="admin-field">
             <label htmlFor="bpSlug">Address <small style={{ color: "var(--muted)", fontWeight: 500 }}>— /blog/{draft.slug || "…"} {draft.isNew ? "(a-z, 0-9 and dashes; it can't change later)" : "(fixed)"}</small></label>
-            <input id="bpSlug" type="text" maxLength={80} style={inputStyle} value={draft.slug} disabled={!draft.isNew} onChange={(e) => setDraft({ ...draft, slug: slugify(e.target.value) })} />
+            <input id="bpSlug" type="text" maxLength={80} style={inputStyle} value={draft.slug} disabled={!draft.isNew} onChange={(e) => setDraft({ ...draft, slug: slugTyping(e.target.value) })} />
           </div>
           <div className="admin-field">
             <label htmlFor="bpDesc">Summary <small style={{ color: "var(--muted)", fontWeight: 500 }}>— one sentence: shown on the blog list and in Google results</small></label>
