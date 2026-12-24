@@ -4,7 +4,7 @@ import { useT } from "@/components/providers/PrefsProvider";
 import { useRouter } from "next/navigation";
 import { CloseIcon } from "@/components/ui/Icons";
 import { useUI } from "@/components/providers/UIProvider";
-import { useCart } from "@/hooks/useServices";
+import { useCart, useVolumes } from "@/hooks/useServices";
 import { VolumeList } from "@/components/ui/VolumeText";
 import { money } from "@/lib/format";
 import { BULK_DISCOUNT, DELIVERY_CHARGE, bulkDiscountFor } from "@/lib/config";
@@ -13,6 +13,7 @@ export function CartDrawer() {
   const router = useRouter();
   const { cartOpen, closeCart } = useUI();
   const { items, subtotal, service, fits, overStock } = useCart();
+  const hasSizes = useVolumes().length > 0; // none until the shop data loads
   const t = useT();
 
   return (
@@ -25,7 +26,7 @@ export function CartDrawer() {
         </div>
         <div className="cart-items">
           {!items.length && (
-            <div className="cart-empty"><div><strong>{t("Your bag is resting")}</strong><span>{t("Add any size from")} <VolumeList separator="range" /> {t("when you are ready.")}</span></div></div>
+            <div className="cart-empty"><div><strong>{t("Your bag is resting")}</strong><span>{hasSizes ? <>{t("Add any size from")} <VolumeList separator="range" /> {t("when you are ready.")}</> : t("Add a perfume when you are ready.")}</span></div></div>
           )}
           {items.map((item) => (
             <article className="cart-item" key={item.key}>

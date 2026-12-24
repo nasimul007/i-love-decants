@@ -15,7 +15,7 @@ export function ProductReviews({ id, name }: { id: string | number; name: string
   return (
     <section className="product-reviews" id="productReviews" aria-labelledby="productReviewsTitle">
       <div className="product-reviews-head">
-        <h3 id="productReviewsTitle">{t("Reviews")}</h3>
+        <h2 id="productReviewsTitle">{t("Reviews")}</h2>
         {stats.count > 0 && <span className="rating-mini"><Stars n={stats.average} /><strong>{stats.average.toFixed(1)}</strong><small>({stats.count})</small></span>}
       </div>
       {stats.count === 0

@@ -4345,7 +4345,7 @@ html.touch-mode .cursor-layer{display:none!important}
 .product-brand { display: block; color: var(--rose-deep); font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .product-facts { display: flex; flex-wrap: wrap; gap: .2rem .5rem; margin: -.45rem 0 .7rem; color: var(--muted); font-size: .74rem; }
 .product-facts span + span::before { content: "·"; margin-right: .5rem; color: #9a858d; }
-.modal-fineprint { margin: .5rem 0 0; color: var(--faint); font-size: .68rem; }
+.modal-fineprint { margin: .5rem 0 0; color: var(--muted); font-size: .68rem; }
 .key-notes { display: flex; flex-wrap: wrap; gap: .35rem; margin: .9rem 0 0; }
 .key-notes span { padding: .2rem .65rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: rgba(255,255,255,.5); font-size: .68rem; text-transform: capitalize; }
 
@@ -4701,7 +4701,7 @@ button.rating-mini:hover { text-decoration-color: currentColor; }
 .review-card.is-compact .review-text { font-size: .95rem; }
 .product-reviews { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--line); }
 .product-reviews-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
-.product-reviews-head h3 { margin: 0; font-size: 1.15rem; }
+.product-reviews-head h2 { margin: 0; font-size: 1.15rem; }
 .product-reviews-list { display: grid; gap: .7rem; }
 .product-reviews-empty { color: var(--muted); font-size: .86rem; }
 .product-reviews-more { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin: .8rem 0 0; font-size: .84rem; font-weight: 800; }

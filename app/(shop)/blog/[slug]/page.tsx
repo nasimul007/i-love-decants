@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const cover = (await blogCovers())[post.slug];
   return {
     title: `${post.title} — I Love Decants`, description: post.description, alternates: { canonical: path },
-    openGraph: { type: "article", siteName: "I Love Decants", url: path, title: post.title, description: post.description, publishedTime: post.published.toISOString(), modifiedTime: post.updatedAt.toISOString(), ...(cover ? { images: [`/api/images/${cover}`] } : {}) },
+    openGraph: { type: "article", siteName: "I Love Decants", url: path, title: post.title, description: post.description, publishedTime: post.published.toISOString(), modifiedTime: post.updatedAt.toISOString(), images: [cover ? `/api/images/${cover}` : "/opengraph-image"] },
   };
 }
 
@@ -40,7 +40,7 @@ export default async function BlogPostPage({ params }: Props) {
         "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title, description: post.description,
         url: SITE_URL + path, mainEntityOfPage: SITE_URL + path, inLanguage: post.lang,
         datePublished: post.published.toISOString(), dateModified: post.updatedAt.toISOString(),
-        author: team, publisher: team, ...(cover ? { image: `${SITE_URL}/api/images/${cover}` } : {}),
+        author: team, publisher: team, image: SITE_URL + (cover ? `/api/images/${cover}` : "/opengraph-image"),
       }} />
       <JsonLd data={breadcrumbs(SITE_URL, [["Home", "/"], ["Blog", "/blog"], [post.title, path]])} />
       <section className="section">

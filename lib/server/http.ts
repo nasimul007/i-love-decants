@@ -38,7 +38,7 @@ export async function body<T>(req: Request, schema: ZodType<T>): Promise<T> {
   return schema.parse(json);
 }
 
-/* Tiny in-memory limiter for login endpoints. Use Redis/Upstash when running >1 instance. */
+// shortcut: counts live in this server's memory, use a shared store (Redis/Upstash) when running more than one instance.
 const hits = new Map<string, { n: number; reset: number }>();
 export function rateLimit(key: string, max = 8, windowMs = 15 * 60_000) {
   const now = Date.now();
@@ -46,4 +46,11 @@ export function rateLimit(key: string, max = 8, windowMs = 15 * 60_000) {
   if (!h || h.reset < now) { hits.set(key, { n: 1, reset: now + windowMs }); return; }
   if (++h.n > max) throw new HttpError(429, "Too many attempts. Try again later.");
 }
-export const clientIp = (req: Request) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "local";
+/**
+ * Visitor address for the limits above. The first X-Forwarded-For value is whatever the visitor typed, except on Vercel,
+ * which overwrites the header. Elsewhere use Cloudflare's own header, else the last value (added by our proxy).
+ */
+export const clientIp = (req: Request) => {
+  const forwarded = req.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim());
+  return (process.env.VERCEL ? forwarded?.[0] : req.headers.get("cf-connecting-ip") ?? forwarded?.at(-1)) || "local";
+};

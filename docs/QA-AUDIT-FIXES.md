@@ -250,7 +250,7 @@ The shop now has exactly **five scent families: Fresh, Floral, Amber, Woods, Fru
 - **Admin → Inventory → Edit (perfume) → Price per size:** each size has an **On/Off** switch.
   - **Off:** the size disappears from the shop for that perfume only (pop-up, size buttons, bag, checkout and the server's price check). Its price stays in the box, greyed and marked **Not sold**, so switching it back **On** needs no retyping.
   - **Empty price:** still means “this perfume never comes in that size” (the switch is disabled until a price is entered).
-  - **All sizes Off is refused** with a message. To take a perfume out of the shop, use **Disable** in Inventory.
+  - **All sizes Off is refused** with a message. To take a perfume out of the shop, use **Hide** in Inventory.
 - **Works together with stock:** the shop also hides sizes bigger than the ml left in stock automatically. The switch is for when the owner decides to stop a size regardless.
 - **No database change:** the existing `active` flag on each perfume size is used. Saving prices now stores On/Off instead of switching every priced size on.
 - **Tested:**

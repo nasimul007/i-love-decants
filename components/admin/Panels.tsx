@@ -120,9 +120,9 @@ export function InventoryPanel() {
   const perfume = form.type === "Perfume decant";
   const [msg, setMsg] = useState("");
 
-  const act = (r: InventoryRecord, a: "enabled" | "visible" | "archive" | "restore") => {
-    if (a === "enabled") void adminApi.patchInventory(r.id, { enabled: !r.enabled });
-    if (a === "visible") void adminApi.patchInventory(r.id, { visible: !r.visible });
+  const act = (r: InventoryRecord, a: "show" | "hide" | "archive" | "restore") => {
+    if (a === "show") void adminApi.patchInventory(r.id, { enabled: true, visible: true }); // also brings back rows switched off with the old Disable button
+    if (a === "hide") void adminApi.patchInventory(r.id, { visible: false });
     if (a === "archive") void adminApi.patchInventory(r.id, { removed: true });
     if (a === "restore") void adminApi.patchInventory(r.id, { removed: false, enabled: true, visible: true });
   };
@@ -176,8 +176,7 @@ export function InventoryPanel() {
                     ) : (
                       <>
                         {canEdit && r.storefrontId && <button className="admin-btn primary" style={btn} type="button" onClick={() => setEditing({ id: r.storefrontId!, isNew: false })}>Edit</button>}
-                        <button className="admin-btn" style={{ ...btn, color: "var(--rose-deep)" }} type="button" onClick={() => act(r, "enabled")}>{r.enabled ? "Disable" : "Enable"}</button>
-                        <button className="admin-btn" style={btn} type="button" onClick={() => act(r, "visible")}>{r.visible ? "Hide" : "Show"}</button>
+                        <button className="admin-btn" style={btn} type="button" onClick={() => act(r, live ? "hide" : "show")}>{live ? "Hide" : "Show"}</button>
                         <button className="admin-btn danger" style={btn} type="button" onClick={() => act(r, "archive")}>Archive</button>
                       </>
                     )}
@@ -581,7 +580,9 @@ export function SizesPanel() {
   const previewProduct = applyToProduct(previewBase, sectionView);
 
 
-  const pricesAt = (v: number) => perfumes.map((p) => applyToProduct(p, sectionView).prices[v]).filter((x): x is number => x !== undefined);
+  const onShelf = new Set(useInventoryRecords().filter((r) => r.enabled && r.visible && !r.removed).map((r) => r.storefrontId));
+  const livePerfumes = perfumes.filter((p) => onShelf.has(String(p.id)));
+  const pricesAt = (v: number) => livePerfumes.map((p) => applyToProduct(p, sectionView).prices[v]).filter((x): x is number => x !== undefined);
   const pricedCount = (v: number) => pricesAt(v).length;
   const priceSummary = (v: number) => {
     const ps = pricesAt(v);
@@ -656,7 +657,7 @@ export function SizesPanel() {
                   <td>
                     {v === replaced
                       ? <span className="pill off">Hidden</span>
-                      : <span className={`pill ${n ? "live" : "off"}`}>{n} of {perfumes.length} perfumes</span>}
+                      : <span className={`pill ${n ? "live" : "off"}`}>{n} of {livePerfumes.length} live perfumes</span>}
                   </td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     <div style={{ display: "flex", gap: ".4rem" }}>

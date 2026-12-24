@@ -133,7 +133,10 @@ export function Header() {
   useEffect(() => { setMenuOpen(false); }, [pathname]);
   useEffect(() => {
     document.body.classList.toggle("nav-open", menuOpen);
-    return () => document.body.classList.remove("nav-open");
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => { document.body.classList.remove("nav-open"); document.removeEventListener("keydown", onKey); };
   }, [menuOpen]);
 
   return (
@@ -156,7 +159,8 @@ export function Header() {
               <PrefSwitches inMenu />
             </div>
           </nav>
-          <div className="header-actions">
+          {/* Pressing a button would blur the search box, which resizes the header and moves the button away before the click lands. */}
+          <div className="header-actions" onMouseDown={(e) => { if ((e.target as Element).closest("button")) e.preventDefault(); }}>
             <Link className="btn btn-secondary btn-small finder-btn" href="/find-your-scent" aria-current={pathname === "/find-your-scent" ? "page" : undefined}>{t("Find Your Scent")}</Link>
             <SearchBox />
             <PrefSwitches />

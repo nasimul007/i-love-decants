@@ -13,9 +13,9 @@ export const CONFIG = {
   instagram: "",
 } as const;
 
-/** Public site address for sitemap/canonical links. Set NEXT_PUBLIC_SITE_URL once a custom domain exists; Vercel's production URL is the fallback. */
+/** Public site address for sitemap/canonical links. The vercel.app copy names the real domain too, so Google sees one shop, not two. */
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL
-  ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+  ?? (process.env.VERCEL ? "https://ilovedecants.com" : "http://localhost:3000");
 
 /** Default volumes on sale (ml). The admin can add or remove volumes in Admin → Inventory → Sizes on sale. */
 export const DEFAULT_VOLUMES: readonly number[] = [3, 6, 9, 15, 50]; // the shop sells up to 50 ml

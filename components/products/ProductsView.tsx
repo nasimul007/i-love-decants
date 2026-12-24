@@ -198,6 +198,7 @@ export function ProductsView() {
           <h2 style={{ fontFamily: "var(--serif)", fontSize: "clamp(1.8rem,4vw,2.6rem)", fontWeight: 600, letterSpacing: "-.04em", margin: ".35rem 0 .6rem" }}>{t("Perfume Oils.")}</h2>
           <p style={{ color: "var(--muted)", maxWidth: "48ch" }}>{t("Alcohol-free, pocket-ready roll-ons: smooth to apply, easy to layer, made for a close and lasting scent ritual.")}</p>
         </div>
+        {products.length > 0 && !oils.length && <div className="empty-catalog"><h3>{t("No perfume oils right now")}</h3><p>{t("Please check back soon, or browse our perfume decants.")}</p></div>}
         <div className="oil-grid">
           {oils.map((oil) => (
             <article className="faq-card oil-card" key={oil.id}>
@@ -242,6 +243,7 @@ export function ProductsView() {
             <p>{t("Each set includes calm presentation packaging and space for a short personal message.")}</p>
           </SectionHeading>
         </div>
+        {products.length > 0 && !gifts.length && <div className="empty-catalog"><h3>{t("No gift sets right now")}</h3><p>{t("Please check back soon, or browse our perfume decants.")}</p></div>}
         <div className="gift-grid">
           {gifts.map((g) => (
             <article className="gift-card" key={g.id}>
@@ -251,7 +253,7 @@ export function ProductsView() {
               <span className="eyebrow">{t("Ready to give")}</span>
               <h3>{g.name}</h3>
               <RatingMini id={g.id} />
-              <p>{g.description}</p>
+              <p>{t(g.description)}</p>
               <div className="gift-card-footer">
                 <span className="gift-price">{g.wasPrice !== undefined && <s className="was-price">{money(g.wasPrice)}</s>}{money(g.price)}</span>
                 {giftSoldOut(g)
