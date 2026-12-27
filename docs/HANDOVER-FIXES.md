@@ -8,6 +8,7 @@
 | "Out of stock" size labels were on the live site but not on GitHub | A size that no longer fits in the stock left is listed as "Out of stock" and cannot be chosen. It has no price in the API (`soldOut`), so it cannot be ordered either. The label is readable in night mode | `lib/server/catalog.ts`, `ProductDetails.tsx`, `globals.css` |
 | Find Your Scent said "Loading…" for ever in an empty shop | It now says there are no perfumes in the shop right now | `ScentFinder.tsx` |
 | "Custom Design" renamed | The menu, footer, page and admin panel now say **Engraved Bottles** (খোদাই করা বোতল). The address is still `/custom`, so old links and uploaded photos keep working | Header, Footer, `/custom`, `ContentPanel.tsx`, `bn.ts` |
+| Adding a size asked for one price and put it on every perfume at once | **Add a section** no longer has a price box. A new size is sold only for perfumes whose price is set in **Edit** | `Panels.tsx`, `lib/api/admin.ts`, `api/admin/catalog/route.ts`, `lib/server/overrides.ts` |
 
 ## Good to know
 
@@ -18,4 +19,4 @@
 
 ## Tests
 
-24 browser and server checks on a local production build with a test database: password change, home page with one, several and no perfumes, empty shop, out-of-stock sizes, the new name, and Bangla. The four self-check scripts and the build also pass. Not tested on the live site.
+24 browser and server checks on a local production build with a test database: password change, home page with one, several and no perfumes, empty shop, out-of-stock sizes, the new name, and Bangla. The four self-check scripts and the build also pass. The new-size change has its own 11 checks (no price box, nothing sold until priced, only the priced perfume sold, old prices kept), all passed. Not tested on the live site.

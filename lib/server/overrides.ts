@@ -94,7 +94,8 @@ async function defaultVariants(tx: Tx, volumes: number[], productIds?: number[])
 }
 
 export const catalogOps = {
-  async addVolume(tx: Tx, a: { ml: number; sprays: number; price?: number }) {
+  /** The new size has no prices yet, so no perfume is sold in it until its price is set in the editor. */
+  async addVolume(tx: Tx, a: { ml: number; sprays: number }) {
     const vols = (await tx.volumeSetting.findMany({ where: { onSale: true } })).map((v) => v.volumeMl);
     const fb = await tx.fullBottleSetting.findUnique({ where: { id: 1 } });
     if (!Number.isInteger(a.ml) || a.ml < MIN_VOLUME || a.ml > MAX_DECANT) throw bad(`Enter a whole number of ml between ${MIN_VOLUME} and ${MAX_DECANT}. Decants go up to ${MAX_DECANT} ml.`);
@@ -102,17 +103,7 @@ export const catalogOps = {
     if (fb?.enabled && fb.price !== null && fb.ml === a.ml) throw bad(`The Full bottle section is ${a.ml} ml, so a ${a.ml} ml section would be the same bottle. Change the Full bottle size or switch it off first.`);
     if (vols.length >= MAX_VOLUMES) throw bad(`You can offer at most ${MAX_VOLUMES} volumes.`);
     if (!validSprays(a.sprays)) throw bad(`Enter a whole number of sprays (1–${MAX_SPRAYS}).`);
-    if (a.price !== undefined && !validPrice(a.price)) throw bad(`Enter a whole-number price (0–${MAX_PRICE}).`);
     await tx.volumeSetting.upsert({ where: { volumeMl: a.ml }, update: { onSale: true, sprays: a.sprays }, create: { volumeMl: a.ml, sprays: a.sprays } });
-    if (a.price !== undefined) {
-      const ids = (await tx.product.findMany({ select: { id: true } })).map((p) => p.id);
-      for (const productId of ids) {
-        await tx.productVariant.upsert({
-          where: { productId_volumeMl_isFull: { productId, volumeMl: a.ml, isFull: false } },
-          update: { price: a.price, active: true }, create: { productId, volumeMl: a.ml, price: a.price },
-        });
-      }
-    }
   },
 
   async removeVolume(tx: Tx, ml: number) {

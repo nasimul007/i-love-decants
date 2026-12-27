@@ -12,7 +12,7 @@ export const GET = route(async () => {
 
 const num = z.number();
 const op = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("addVolume"), ml: num, sprays: num, price: num.optional() }),
+  z.object({ op: z.literal("addVolume"), ml: num, sprays: num }),
   z.object({ op: z.literal("removeVolume"), ml: num }),
   z.object({ op: z.literal("resetVolumes") }),
   z.object({ op: z.literal("setSprays"), sprays: z.record(z.string(), num) }),
