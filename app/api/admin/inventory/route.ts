@@ -49,7 +49,7 @@ export const POST = route(async (req) => {
       const look = PRODUCTS[(id - 1) % PRODUCTS.length]; // borrow a drawn-bottle colour set until photos are uploaded
       const family = (await tx.category.findFirst({ where: { hidden: false }, orderBy: [{ sort: "asc" }, { name: "asc" }] }))?.name ?? "Fresh";
       await tx.product.create({
-        data: { id, name: i.name, family, badge: "", notes: "", description: "", top: "", heart: "", base: "", liquid: look.liquid, pale: look.pale, ink: look.ink, shape: look.shape, scentTags: [] },
+        data: { id, name: i.name, family, badge: "", notes: "", description: "", top: "", heart: "", base: "", liquid: look.liquid, pale: look.pale, ink: look.ink, shape: look.shape, scentTags: [], featured: true /* on the home page until switched off there */ },
       });
       link.productId = id;
     } else if (i.type === "Perfume oil") {

@@ -35,6 +35,8 @@ export interface Product {
   ink: string;
   shape: BottleShape;
   prices: Record<VolumeMl, number>;
+  /** Priced sizes that no longer fit in the stock left: shown as "Out of stock", never sold (they are not in `prices`). */
+  soldOut?: VolumeMl[];
   /** Regular price of each size that is on sale right now (`prices` already holds the sale price). */
   wasPrices?: Record<VolumeMl, number>;
   /** Ids of the uploaded photos (main photo first); served from /api/images/[id]. Empty → the drawn bottle is shown. */

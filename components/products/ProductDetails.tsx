@@ -48,7 +48,9 @@ export function ProductDetails({ product, initialSize }: { product: Product; ini
         <div className="modal-size-block">
           <span className="size-label">{tr("Choose your volume")} <small aria-live="polite">{tr("{size} selected", { size: selectedLabel })}</small></span>
           <div className="size-options" aria-label={tr("Available volumes")}>
-            {volumes.map((s) => (
+            {[...volumes, ...(product.soldOut ?? [])].sort((a, b) => a - b).map((s) => product.soldOut?.includes(s) ? (
+              <button key={s} className="size-option is-out" type="button" disabled><strong>{s} ml</strong><span>{tr("Out of stock")}</span></button>
+            ) : (
               <button key={s} className={`size-option${s === selected ? " is-active" : ""}`} type="button" aria-pressed={s === selected} onClick={() => setSize(s)}>
                 <strong>{s} ml</strong><span>{product.wasPrices?.[s] !== undefined && <s className="was-price">{money(product.wasPrices[s])}</s>}{money(product.prices[s])}</span>{sprays[s] !== undefined && <small className="size-option-sprays">{tr("{n}+ sprays", { n: sprays[s] })}</small>}
               </button>

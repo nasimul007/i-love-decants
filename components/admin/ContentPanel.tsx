@@ -218,7 +218,7 @@ function HomePerfumes() {
   const { showToast } = useUI();
   const on = products.filter((p) => p.featured).length;
   return (
-    <Panel title="Home page perfumes" subtitle={`Switch on the perfumes shown in the home page slideshow and the "Find your easy reach" row. ${on} on now${on ? "" : " (with none on, the home page shows all perfumes)"}. Hidden or sold-out perfumes are left out automatically.`}>
+    <Panel title="Home page perfumes" subtitle={`Switch on the perfumes shown in the home page slideshow and the "Find your easy reach" row. ${on} on now${on ? "" : " (with none on, the home page shows no perfumes and leaves that row out)"}. A new perfume starts switched on. Hidden or sold-out perfumes are left out automatically.`}>
       <table className="admin-table">
         <thead><tr><th>Perfume</th><th>Family</th><th>On the home page</th></tr></thead>
         <tbody>
@@ -242,12 +242,12 @@ function HomePerfumes() {
   );
 }
 
-/** Photos of past custom designs, shown as a gallery on the Custom design page (drawn sample bottle until the first photo). */
+/** Photos of past custom designs, shown as a gallery on the Engraved bottles page (/custom) (drawn sample bottle until the first photo). */
 function CustomDesignPhotos() {
   const images = useApi<{ images: number[] }>("/api/custom-design").data?.images ?? [];
   return (
-    <Panel title="Custom design photos" subtitle="Photos of engraved bottles and designs you have made. They appear as a gallery on the Custom design page; without photos, the page shows the drawn sample bottle.">
-      <PhotoManager p={{ id: "custom-design", name: "Custom design", images }} hint="choose several at once or drag them in (up to 8). The first one shows first; use ← → to reorder." />
+    <Panel title="Engraved bottles photos" subtitle="Photos of engraved bottles and designs you have made. They appear as a gallery on the Engraved Bottles page; without photos, the page shows the drawn sample bottle.">
+      <PhotoManager p={{ id: "custom-design", name: "Engraved bottles", images }} hint="choose several at once or drag them in (up to 8). The first one shows first; use ← → to reorder." />
     </Panel>
   );
 }

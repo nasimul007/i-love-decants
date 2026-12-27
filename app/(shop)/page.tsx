@@ -16,8 +16,9 @@ import { getT } from "@/lib/i18n/server";
 
 export default async function HomePage() {
   const t = await getT();
+  const products = (await loadCatalog().catch(() => ({ products: [] }))).products as unknown as Product[];
   // Lowest live price, worked out here so the button arrives with its final text (filled in later, it made the page jump).
-  const prices = ((await loadCatalog().catch(() => ({ products: [] }))).products as unknown as Product[]).map(priceFrom).filter((p) => p > 0);
+  const prices = products.map(priceFrom).filter((p) => p > 0);
   return (
     <RouteView>
       <JsonLd data={{
@@ -67,21 +68,23 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="featuredTitle">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">{t("Popular, softly chosen")}</span>
-              <h2 id="featuredTitle">{t("Find your easy reach.")}</h2>
+      {products.some((p) => p.featured) && (
+        <section className="section" aria-labelledby="featuredTitle">
+          <div className="container">
+            <div className="section-heading">
+              <div>
+                <span className="eyebrow">{t("Popular, softly chosen")}</span>
+                <h2 id="featuredTitle">{t("Find your easy reach.")}</h2>
+              </div>
+              <div>
+                <p>{t("Swipe or scroll through favourites. Sizes range from")} <VolumeList separator="range" />{t("; each perfume shows the sizes it comes in.")}</p>
+                <Link className="quiet-link" href="/products">{t("See the full collection")}</Link>
+              </div>
             </div>
-            <div>
-              <p>{t("Swipe or scroll through favourites. Sizes range from")} <VolumeList separator="range" />{t("; each perfume shows the sizes it comes in.")}</p>
-              <Link className="quiet-link" href="/products">{t("See the full collection")}</Link>
-            </div>
+            <FeaturedRail />
           </div>
-          <FeaturedRail />
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="section-sm">
         <div className="container teaser-grid">

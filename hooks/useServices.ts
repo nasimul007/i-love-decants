@@ -99,6 +99,7 @@ export function useCatalog() {
   const { data } = useStorefront();
   return useMemo(
     () => ({
+      loaded: !!data,
       products: (data?.products ?? []).filter(hasAnySize),
       gifts: data?.gifts ?? EMPTY_CATALOG.gifts,
       oils: data?.oils ?? EMPTY_CATALOG.oils,

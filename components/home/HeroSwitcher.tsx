@@ -21,11 +21,8 @@ export function HeroSwitcher() {
   const [pressed, setPressed] = useState(false);
   const [tilt, setTilt] = useState<CSSProperties | null>(null);
 
-  // The admin picks these (Home page & content → Home page perfumes); with none picked, show every perfume.
-  const heroProducts = useMemo(() => {
-    const preferred = products.filter((p) => p.featured);
-    return preferred.length ? preferred : products;
-  }, [products]);
+  // The admin picks these (Home page & content → Home page perfumes): a perfume that is off there never shows here.
+  const heroProducts = useMemo(() => products.filter((p) => p.featured), [products]);
   const go = (step: number) => setCurrent((c) => (c + step + heroProducts.length) % heroProducts.length);
   const swipe = useSwipe(go, heroProducts.length > 1);
 
@@ -95,6 +92,11 @@ export function HeroSwitcher() {
                 <button key={p.id} className={`hero-dot${i === current ? " is-active" : ""}`} type="button" aria-label={t("Show {name}", { name: p.name })} onClick={() => setCurrent(i)} />
               ))}
             </div>
+          </>
+        ) : products.length ? (
+          <>
+            <div className="hero-product"><div className="hero-empty-state">{t("Our perfumes are waiting in the shop.")}</div></div>
+            <div className="hero-caption"><Link className="quiet-link" href="/products">{t("See the full collection")}</Link></div>
           </>
         ) : (
           <>

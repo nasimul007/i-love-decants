@@ -19,7 +19,7 @@ const NAV = [
   { href: "/", label: "Home", note: "Start here", Icon: HomeIcon },
   { href: "/products", label: "Products", note: "Decants, oils & gift sets", Icon: BottleIcon },
   { href: "/find-your-scent", label: "Find Your Scent", note: "A quick quiz to pick a perfume", Icon: SearchIcon, phoneOnly: true }, // desktop: the button beside the search box
-  { href: "/custom", label: "Custom Design", note: "Engrave a bottle", Icon: PenIcon },
+  { href: "/custom", label: "Engraved Bottles", note: "Engrave a bottle", Icon: PenIcon },
   { href: "/reviews", label: "Reviews", note: "What customers say", Icon: StarIcon },
   { href: "/blog", label: "Blog", note: "Decant questions, answered", Icon: BookIcon },
   { href: "/contact", label: "Contact", note: "WhatsApp, Messenger, phone", Icon: ChatIcon, phoneOnly: true }, // desktop: the chat button covers it

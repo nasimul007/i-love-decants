@@ -1712,6 +1712,18 @@ main > section > .container {
   background: var(--rose-deep);
 }
 
+/* A size there isn't enough stock for: listed, never selectable. */
+.size-option.is-out {
+  border-style: dashed;
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.size-option.is-out strong {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
 .size-option.is-active strong {
   color: #fff;
 }

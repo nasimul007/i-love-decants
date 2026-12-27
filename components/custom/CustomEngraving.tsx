@@ -20,7 +20,7 @@ export async function CustomEngraving() {
   return (
     <div className="container custom-showcase">
       {images.length ? (
-        <div className="custom-visual has-gallery" aria-label={t("Photos of our custom designs")}><ProductGallery product={{ name: t("Custom design"), images }} /></div>
+        <div className="custom-visual has-gallery" aria-label={t("Photos of our engraved bottles")}><ProductGallery product={{ name: t("Engraved Bottles"), images }} /></div>
       ) : (
       <div className="custom-visual" aria-label={t("Example of an engraved perfume bottle")}>
         <BottleVisual

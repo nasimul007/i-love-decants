@@ -48,6 +48,8 @@ export const adminApi = {
     if (res.ok) { wipe(); mutate<AdminMe>(ADMIN.me, { session: res.data!, needsSetup: false }); }
     return res;
   },
+  /** The owner's own password; every other sign-in of the owner ends. */
+  changePassword: (current: string, password: string) => call("POST", "/api/admin/password", { current, password }),
   async login(username: string, password: string): Promise<ServiceResult<unknown>> {
     const res = await call<AdminSession>("POST", "/api/admin/login", { username, password });
     if (res.ok) { wipe(); mutate<AdminMe>(ADMIN.me, { session: res.data!, needsSetup: false }); }

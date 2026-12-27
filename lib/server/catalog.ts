@@ -53,11 +53,12 @@ export async function loadCatalog(tx: Tx = db, opts: { all?: boolean } = {}) {
   const outProducts = products.filter((p) => live(p.inventory) && (opts.all || !hiddenCategories.has(p.family.toLowerCase()))).map((p) => {
     const prices: Record<number, number> = {};
     const wasPrices: Record<number, number> = {};
+    const soldOut: number[] = [];
     const keys = saleKeys.perfume(p.id, p.family);
     for (const v of p.variants) {
       if (v.isFull || !v.active || !onSale.has(v.volumeMl) || v.volumeMl === replaced) continue;
-      // Stock is one pool of ml per perfume: a size that no longer fits in what is left isn't offered.
-      if (!opts.all && p.inventory && v.volumeMl > p.inventory.stock) continue;
+      // Stock is one pool of ml per perfume: a size that no longer fits in what is left is listed as sold out, with no price.
+      if (!opts.all && p.inventory && v.volumeMl > p.inventory.stock) { soldOut.push(v.volumeMl); continue; }
       const { price, was } = priced(v.price, keys);
       prices[v.volumeMl] = price;
       if (was !== undefined) wasPrices[v.volumeMl] = was;
@@ -67,7 +68,7 @@ export async function loadCatalog(tx: Tx = db, opts: { all?: boolean } = {}) {
       ? { ml: fb!.ml, price: override?.price ?? fb!.price!, sprays: fb!.sprays }
       : undefined;
     const { variants: _v, inventory: _i, scentTags, images, ...rest } = p;
-    return { ...rest, images: images.map((i) => i.id), scentFamilies: scentTags.length ? scentTags : undefined, prices, wasPrices: Object.keys(wasPrices).length ? wasPrices : undefined, fullBottle: fullOffer };
+    return { ...rest, images: images.map((i) => i.id), scentFamilies: scentTags.length ? scentTags : undefined, prices, soldOut, wasPrices: Object.keys(wasPrices).length ? wasPrices : undefined, fullBottle: fullOffer };
   }).filter((p) => opts.all || Object.keys(p.prices).length > 0 || p.fullBottle); // sold out: nothing left to offer
 
   return {
