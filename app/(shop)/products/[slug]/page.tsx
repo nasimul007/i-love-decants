@@ -7,7 +7,6 @@ import { ProductDetails } from "@/components/products/ProductDetails";
 import { ProductCard } from "@/components/ui/ProductCard";
 import { JsonLd, breadcrumbs } from "@/components/ui/JsonLd";
 import { loadCatalog } from "@/lib/server/catalog";
-import { sizeInStock } from "@/lib/stockUse";
 import { productRatings } from "@/lib/server/reviews";
 import { SITE_URL } from "@/lib/config";
 import { money } from "@/lib/format";
@@ -61,7 +60,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
       ...(images.length ? { image: images[0] } : {}),
       offers: {
         "@type": "Offer", url: `${url}?size=${ml}`, price: product.prices[ml], priceCurrency: "BDT",
-        availability: sizeInStock(product, ml) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", itemCondition: "https://schema.org/NewCondition",
+        availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
         // Same as the Delivery & Returns page: decants are filled to order and can't be returned.
         hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "BD", returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" },
       },
