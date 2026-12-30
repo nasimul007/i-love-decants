@@ -48,6 +48,8 @@ export const adminApi = {
     if (res.ok) { wipe(); mutate<AdminMe>(ADMIN.me, { session: res.data!, needsSetup: false }); }
     return res;
   },
+  /** The owner's own password; every other sign-in of the owner ends. */
+  changePassword: (current: string, password: string) => call("POST", "/api/admin/password", { current, password }),
   async login(username: string, password: string): Promise<ServiceResult<unknown>> {
     const res = await call<AdminSession>("POST", "/api/admin/login", { username, password });
     if (res.ok) { wipe(); mutate<AdminMe>(ADMIN.me, { session: res.data!, needsSetup: false }); }
@@ -284,7 +286,7 @@ async function catalogOp<T extends { op: string }>(body: T): Promise<ServiceResu
 
 /** Same method names as the old local service, now backed by the server (which re-validates everything). */
 export const catalogOverridesApi = {
-  addVolume: (ml: number, sprays: number, price?: number) => catalogOp({ op: "addVolume", ml: n(ml), sprays: n(sprays), price: price === undefined ? undefined : n(price) }),
+  addVolume: (ml: number, sprays: number) => catalogOp({ op: "addVolume", ml: n(ml), sprays: n(sprays) }),
   removeVolume: (ml: number) => catalogOp({ op: "removeVolume", ml }),
   setSprays: (sprays: Record<number, number>) => catalogOp({ op: "setSprays", sprays: Object.fromEntries(Object.entries(sprays).map(([k, v]) => [k, n(v)])) }),
   setProductPrices: (id: number, prices: Record<number, number | null>, full?: number | null, off?: number[]) =>

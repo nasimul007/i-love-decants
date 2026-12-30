@@ -15,7 +15,7 @@ const PAGE = 4;
 /** "Find Your Scent": one question at a time, then the best-matching perfumes. Built only on fields the admin already fills in. */
 export function ScentFinder() {
   const t = useT();
-  const { products, categories } = useCatalog();
+  const { products, categories, loaded } = useCatalog();
   const [a, setA] = useState<Answers>(NO_ANSWERS);
   const [i, setI] = useState(0);
   const [shown, setShown] = useState(0);
@@ -43,7 +43,7 @@ export function ScentFinder() {
   const moved = useRef(false);
   useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = true; }, [i]); // focus follows the question, but not on page load
 
-  if (!products.length) return <p className="catalog-count container">{t("Loading the scent shelf…")}</p>;
+  if (!products.length) return <p className="catalog-count container">{t(loaded ? "There are no perfumes in the shop right now. Please check back soon." : "Loading the scent shelf…")}</p>;
 
   const next = () => { setI((n) => n + 1); setFar((f) => Math.max(f, i + 1)); setShown(0); };
   const pick = (key: Key, v: string) => { setA((x) => ({ ...x, [key]: key === "budget" ? Number(v) : v })); next(); };

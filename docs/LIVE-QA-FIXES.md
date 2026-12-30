@@ -48,7 +48,7 @@ Two limits remain:
 - **N3, finder choices with no live perfumes (Woody):** left in, because the owner asked for every family to be listed. Switching Soft Oud on fixes it.
 - **#8, product page speed:** no code change. On a simulated slow phone, the product page took about 2.4 s locally, much like other pages. The live 3.3 s was a first visit, so server start-up is the likely cause. Measure again after deploying.
 - **#10, slideshow dots:** the report was wrong. The dots already have an invisible 31 px tap area.
-- **#11, faint "Out of stock" label at night:** that code is not on GitHub. Fix it in the deployed copy.
+- **#11, faint "Out of stock" label at night:** that code is not on GitHub. Fix it in the deployed copy. Update: built on 27 December, see `HANDOVER-FIXES.md`.
 
 ## Still to do outside the code
 
@@ -57,7 +57,7 @@ Two limits remain:
 | Owner | #1: add the real products and photos, and switch oils on |
 | Owner | N6: delete the leftover test products and the test customer from the live admin |
 | Owner | #5: upload a cover photo for each blog post |
-| Developer | #2: put the deployed code on GitHub |
+| Developer | #2: the "Out of stock" labels are now on GitHub (`HANDOVER-FIXES.md`); add any other code that exists only on the server |
 | Developer | #3: decide whether vercel.app should redirect to ilovedecants.com |
 | Developer | #4: add Cloudflare rate-limit rules for sign-in and orders |
 | Developer | #6: set the minimum TLS version to 1.2 in Cloudflare |

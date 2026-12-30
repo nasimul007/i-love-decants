@@ -70,7 +70,6 @@ export const BN: Record<string, string> = {
   "{name} added to your bag.": "{name} আপনার ব্যাগে যোগ হয়েছে।",
   "Sorry, there isn't enough {name} left for that. Try a smaller size or fewer.": "দুঃখিত, এর জন্য যথেষ্ট {name} নেই। ছোট সাইজ বা কম পরিমাণ বেছে নিন।",
   "No more in stock": "আর স্টকে নেই",
-  "Out of stock": "স্টকে নেই",
   "{name} is out of stock. View details": "{name} স্টকে নেই। বিস্তারিত দেখুন",
   "Not enough left for this quantity. Please lower it or remove an item.": "এই পরিমাণের জন্য যথেষ্ট নেই। পরিমাণ কমান বা একটি আইটেম সরান।",
   "{n}+ sprays": "{n}+ স্প্রে",
@@ -107,7 +106,7 @@ export const BN: Record<string, string> = {
   "Start here": "এখান থেকে শুরু",
   "Products": "পণ্যসমূহ",
   "Decants, oils & gift sets": "ডিক্যান্ট, অয়েল ও গিফট সেট",
-  "Custom Design": "কাস্টম ডিজাইন",
+  "Engraved Bottles": "খোদাই করা বোতল",
   "Engrave a bottle": "বোতলে নাম খোদাই",
   "Reviews": "রিভিউ",
   "What customers say": "ক্রেতারা যা বলেন",
@@ -259,6 +258,7 @@ export const BN: Record<string, string> = {
   "Fragrance notes": "সুগন্ধের নোট",
   "Key notes": "প্রধান নোট",
   "View {name}": "{name} দেখুন",
+  "Out of stock": "স্টক শেষ",
   "Choose a size of {name}": "{name}-এর সাইজ বেছে নিন",
   "Choose size": "সাইজ বেছে নিন",
   "{name}, photo {n} of {total}": "{name}, {total}টির মধ্যে {n} নম্বর ছবি",
@@ -361,6 +361,7 @@ export const BN: Record<string, string> = {
   "Hero perfumes": "প্রধান পারফিউম",
   "Show {name}": "{name} দেখান",
   "Our scent shelf is being refreshed.": "আমাদের সুগন্ধের তাক নতুন করে সাজানো হচ্ছে।",
+  "Our perfumes are waiting in the shop.": "আমাদের পারফিউমগুলো শপে আপনার অপেক্ষায় আছে।",
   "Returning shortly": "শিগগিরই ফিরছে",
   "Check back for the next quiet favourite.": "পরের প্রিয় সুগন্ধের জন্য আবার দেখে যান।",
   "Loved, then re-ordered.": "ভালো লেগেছে, তাই আবার অর্ডার।",
@@ -545,10 +546,9 @@ export const BN: Record<string, string> = {
   "Send on WhatsApp": "হোয়াটসঅ্যাপে পাঠান",
   "WhatsApp is open with your message. Press send there and we will reply soon.": "আপনার বার্তাসহ হোয়াটসঅ্যাপ খুলেছে। সেখানে পাঠান চাপুন, আমরা শিগগিরই উত্তর দেব।",
 
-  // ── Custom design ──
-  "Custom Design — I Love Decants": "কাস্টম ডিজাইন — I Love Decants",
+  // ── Engraved bottles (/custom) ──
+  "Engraved Bottles — I Love Decants": "খোদাই করা বোতল — I Love Decants",
   "Personalise a perfume bottle with a name, date or message. Custom engraving from I Love Decants, Dhaka.": "নাম, তারিখ বা বার্তা দিয়ে পারফিউমের বোতল নিজের মতো করুন। I Love Decants, ঢাকা থেকে কাস্টম খোদাই।",
-  "Custom design": "কাস্টম ডিজাইন",
   "Make the bottle quietly yours.": "বোতলটি হোক একান্ত আপনার।",
   "A name, a date, a private phrase, engraved with care on selected 50 ml bottles. Simple to request, easy to review, made without fuss.": "একটি নাম, একটি তারিখ, একটি ব্যক্তিগত কথা, নির্বাচিত 50 ml বোতলে যত্নে খোদাই করা। অনুরোধ করা সহজ, দেখে নেওয়া সহজ, কোনো ঝামেলা নেই।",
   "One extra day.": "মাত্র এক দিন বেশি।",
@@ -564,7 +564,7 @@ export const BN: Record<string, string> = {
   "We confirm spelling and placement before the final engraving begins.": "চূড়ান্ত খোদাইয়ের আগে আমরা বানান ও জায়গা নিশ্চিত করি।",
   "Receive": "হাতে পান",
   "Your finished bottle arrives in calm, protective presentation packaging.": "তৈরি বোতলটি আসে সুন্দর ও সুরক্ষিত প্যাকেজিংয়ে।",
-  "Photos of our custom designs": "আমাদের কাস্টম ডিজাইনের ছবি",
+  "Photos of our engraved bottles": "আমাদের খোদাই করা বোতলের ছবি",
   "Example of an engraved perfume bottle": "খোদাই করা পারফিউম বোতলের উদাহরণ",
   "Your words here": "আপনার কথা এখানে",
   "50 ml bottle": "50 ml বোতল",
@@ -680,6 +680,7 @@ export const BN: Record<string, string> = {
   "Perfume decants, perfume oils, and curated gift sets. Browse them all, filter by scent or size, and pick exactly what fits you.": "পারফিউম ডিক্যান্ট, পারফিউম অয়েল ও বাছাই করা গিফট সেট। সব দেখুন, সুগন্ধ বা সাইজ দিয়ে বাছাই করুন, আর বেছে নিন ঠিক আপনার মতোটি।",
   "Start with 3 ml.": "3 ml দিয়ে শুরু করুন।",
   "Wear it across several days, in your own space, before deciding whether you want more.": "আরও চান কি না ঠিক করার আগে নিজের মতো কয়েক দিন ব্যবহার করে দেখুন।",
+  "There are no perfumes in the shop right now. Please check back soon.": "এই মুহূর্তে শপে কোনো পারফিউম নেই। একটু পরে আবার দেখুন।",
   "Loading the scent shelf…": "সুগন্ধের তাক লোড হচ্ছে…",
 
   // ── Reviews ──

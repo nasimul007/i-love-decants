@@ -568,7 +568,6 @@ export function SizesPanel() {
   /* add-volume form */
   const [newMl, setNewMl] = useState("");
   const [newSprays, setNewSprays] = useState("");
-  const [newPrice, setNewPrice] = useState("");
   const [spraysTouched, setSpraysTouched] = useState(false);
   const [addMsg, setAddMsg] = useState("");
   /** Which perfume's customer view the tiles show (prices can differ per perfume). */
@@ -602,12 +601,10 @@ export function SizesPanel() {
     if (newMl.trim() === "") { setAddMsg("Enter the volume in ml."); return; }
     if (!Number.isInteger(ml) || ml < 1 || ml > 1000) { setAddMsg("Enter a whole number of ml between 1 and 1000."); return; }
     if (newSprays.trim() === "") { setAddMsg("Enter the spray count."); return; }
-    if (newPrice.trim() === "") { setAddMsg("Enter the price for this section."); return; }
-    const price = num(newPrice);
-    const res = await catalogOverridesApi.addVolume(ml, num(newSprays), price);
+    const res = await catalogOverridesApi.addVolume(ml, num(newSprays));
     if (!res.ok) { setAddMsg(res.error ?? ""); return; }
-    setNewMl(""); setNewSprays(""); setNewPrice(""); setSpraysTouched(false); setAddMsg("");
-    showToast(`${ml} ml section added at ${money(price)}. It's now on sale for every perfume.`);
+    setNewMl(""); setNewSprays(""); setSpraysTouched(false); setAddMsg("");
+    showToast(`${ml} ml added. Set its price for each perfume with Edit to start selling it.`);
   };
   const removeVolume = async (v: number) => {
     if (!window.confirm(`Stop selling ${v} ml?\n\nIt disappears from the shop, and its prices and spray count are discarded. Bags that contain ${v} ml items will drop them.`)) return;
@@ -694,15 +691,9 @@ export function SizesPanel() {
                 value={newSprays} onChange={(e) => { setNewSprays(e.target.value); setSpraysTouched(true); setAddMsg(""); }} />
             </div>
             <div className="admin-field">
-              <label htmlFor="newVolumePrice">Price (৳)</label>
-              <input id="newVolumePrice" type="number" inputMode="numeric" min={0} step={1} placeholder="e.g. 1200" style={{ ...numInput, width: 120 }}
-                value={newPrice} onChange={(e) => { setNewPrice(e.target.value); setAddMsg(""); }} />
-            </div>
-            <div className="admin-field">
               <span style={{ fontSize: ".85rem" }}>Customers will see</span>
               <CustomerTile
                 ml={Number.isFinite(num(newMl)) ? num(newMl) : undefined}
-                price={Number.isFinite(num(newPrice)) ? num(newPrice) : undefined}
                 sprays={Number.isFinite(num(newSprays)) ? num(newSprays) : undefined}
                 draft
               />
@@ -710,7 +701,7 @@ export function SizesPanel() {
             <button className="admin-btn primary" type="submit" style={{ height: 40 }}>Add section</button>
           </div>
           <p className="admin-form-msg" aria-live="polite">{addMsg}</p>
-          <small style={{ color: "var(--muted)" }}>The new section goes on sale for every perfume at this price. To charge a different price for one perfume, open it with Edit in the Inventory table.</small>
+          <small style={{ color: "var(--muted)" }}>A perfume is sold in the new size only after you set its price: open the perfume with Edit in the Inventory table.</small>
         </form>
       </Panel>
 
@@ -751,7 +742,7 @@ function CustomerTile({ ml, price, sprays, perfume, draft, full, fullMl, replace
       style={{ width: 132, minHeight: 74, cursor: "default", opacity: offered || draft ? 1 : 0.55, borderStyle: offered ? "solid" : "dashed" }}
     >
       <strong>{ml ? `${ml} ml` : "— ml"}</strong>
-      <span>{offered ? money(price) : draft ? "৳—" : "Not sold"}</span>
+      {!draft && <span>{offered ? money(price) : "Not sold"}</span>}
       {sprays !== undefined ? <small className="size-option-sprays">{formatSprays(sprays)}</small> : draft ? <small className="size-option-sprays">— sprays</small> : null}
     </div>
   );
